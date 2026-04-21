@@ -1,7 +1,7 @@
-export default function WelcomeScreen({ onToggleMode }) {
+export default function WelcomeScreen({ onToggleMode, user }) {
   const handleLogout = () => {
-    if (onToggleMode) onToggleMode('login');
-  };
+    if (onToggleMode) onToggleMode('login')
+  }
 
   return (
     <div className="bg-background text-on-background font-body min-h-screen flex items-center justify-center selection:bg-primary-container selection:text-on-primary-container">
@@ -12,6 +12,9 @@ export default function WelcomeScreen({ onToggleMode }) {
         <div>
           <h1 className="text-4xl font-extrabold text-on-background tracking-tight mb-2">¡Bienvenido!</h1>
           <p className="text-on-surface-variant text-lg">Has ingresado exitosamente.</p>
+          {user?.nombre && (
+            <p className="text-sm text-outline mt-2">Sesion iniciada: {user.nombre}</p>
+          )}
         </div>
         <button 
           onClick={handleLogout}
@@ -22,5 +25,5 @@ export default function WelcomeScreen({ onToggleMode }) {
         </button>
       </div>
     </div>
-  );
+  )
 }

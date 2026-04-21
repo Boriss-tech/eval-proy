@@ -1,16 +1,88 @@
-# React + Vite
+# Eval Proy
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend React + API Express conectada a PostgreSQL local (`eval-proy`) con login por contraseña + MFA (PIN de 6 digitos).
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20.19+ o 22.12+
+- PostgreSQL local disponible
 
-## React Compiler
+## Instalacion
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+```
 
-## Expanding the ESLint configuration
+## Variables de entorno
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+cp .env.example .env
+```
+
+Configura en `.env` tus credenciales SMTP para envio real de MFA por correo.
+Para PostgreSQL local en macOS (Homebrew), usa `PGHOST=/tmp` para conectar por socket.
+
+## Base de datos
+
+Crear y cargar esquema + seeds:
+
+```bash
+createdb "eval-proy"
+psql -d "dbname=eval-proy" -f "db/postgres/init_eval_proy.sql"
+```
+
+## Ejecutar
+
+Terminal 1 (API):
+
+```bash
+npm run api
+```
+
+Terminal 2 (Frontend):
+
+```bash
+npm run dev
+```
+
+Frontend: `http://localhost:5173`
+API: `http://localhost:4000`
+
+## Rutas
+
+Frontend:
+
+- `/login`
+- `/registro`
+- `/mfa`
+- `/dashboard`
+
+Backend:
+
+- `GET /api/health`
+- `GET /api/health/mail`
+- `POST /api/auth/login`
+- `POST /api/auth/mfa/verify`
+
+Verificar conexion de correo SMTP:
+
+```bash
+curl http://localhost:4000/api/health/mail
+```
+
+## Credenciales de prueba
+
+Los seeds incluyen claves demo (`admin123`, `docente123`).
+Para ver los correos disponibles en tu base local:
+
+```bash
+psql -d "eval-proy" -c "select correo from usuarios order by id"
+```
+
+Por defecto el PIN ya no se muestra en pantalla: se envia por correo.
+
+Si necesitas depurar localmente sin correo real, activa:
+
+```bash
+ENABLE_PIN_PREVIEW=true
+```

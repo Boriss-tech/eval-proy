@@ -1,22 +1,25 @@
-import { useState } from 'react';
-import { validUsers } from './credentials';
+import { useState } from 'react'
 
-export default function LoginScreen({ onToggleMode }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+export default function LoginScreen({ onLogin, onToggleMode }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
 
-    const isValid = validUsers.some(user => user.email === email && user.password === password);
-
-    if (isValid) {
-      if (onToggleMode) onToggleMode('welcome');
-    } else {
-      alert("Credenciales Incorrectas");
+    try {
+      setLoading(true)
+      await onLogin({ email, password })
+    } catch (loginError) {
+      setError(loginError.message)
+    } finally {
+      setLoading(false)
     }
-  };
+  }
 
   return (
     <div className="bg-background text-on-background font-body min-h-full flex flex-col selection:bg-primary-container selection:text-on-primary-container">
@@ -96,8 +99,11 @@ export default function LoginScreen({ onToggleMode }) {
                   <a className="text-xs font-semibold text-primary hover:underline" href="#">Olvidaste tu contraseña?</a>
                 </div>
               </div>
-              <button className="w-full bg-primary hover:bg-primary-dim text-on-primary py-4 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center justify-center gap-2">
-                Login
+              {error && (
+                <p className="text-sm text-error font-semibold">{error}</p>
+              )}
+              <button className="w-full bg-primary hover:bg-primary-dim text-on-primary py-4 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center justify-center gap-2" disabled={loading}>
+                {loading ? 'Validando...' : 'Login'}
                 <span className="material-symbols-outlined text-xl">arrow_forward</span>
               </button>
             </form>
@@ -130,5 +136,5 @@ export default function LoginScreen({ onToggleMode }) {
         </section>
       </main>
     </div>
-  );
+  )
 }
