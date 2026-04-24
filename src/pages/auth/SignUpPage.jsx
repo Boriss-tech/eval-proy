@@ -1,8 +1,19 @@
 import { useNavigate } from 'react-router-dom'
-import SignUpScreen from '../../SignUpScreen'
+import SignUpUpdatedScreen from '../../SignUpUpdatedScreen'
+import { useAuth } from '../../features/auth/auth-context'
 
 export default function SignUpPage() {
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
 
-  return <SignUpScreen onToggleMode={() => navigate('/login')} />
+  const handleToggleMode = (mode) => {
+    if (mode === 'registroAlumno') {
+      navigate(isAuthenticated ? '/registro/alumno' : '/login')
+      return
+    }
+
+    navigate('/login')
+  }
+
+  return <SignUpUpdatedScreen onToggleMode={handleToggleMode} />
 }

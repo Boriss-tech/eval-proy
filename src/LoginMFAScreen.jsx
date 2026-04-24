@@ -1,46 +1,77 @@
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react'
 
-export default function LoginMFAScreen({ onToggleMode }) {
-  const [showMFA, setShowMFA] = useState(false);
-  const [mfaCode, setMfaCode] = useState(['', '', '', '', '', '']);
-  const inputRefs = [useRef(null), useRef(null), useRef(null), useRef(null), useRef(null), useRef(null)];
+export default function LoginMFAScreen({
+  mode = 'login',
+  challenge = null,
+  onLogin,
+  onVerify,
+  onBackToLogin,
+  onGoToSignup,
+}) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [mfaCode, setMfaCode] = useState(['', '', '', '', '', ''])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const inputRef0 = useRef(null)
+  const inputRef1 = useRef(null)
+  const inputRef2 = useRef(null)
+  const inputRef3 = useRef(null)
+  const inputRef4 = useRef(null)
+  const inputRef5 = useRef(null)
+  const inputRefs = [inputRef0, inputRef1, inputRef2, inputRef3, inputRef4, inputRef5]
 
-  const handleLoginClick = () => {
-    setShowMFA(true);
-  };
-
-  const handleBackToLogin = () => {
-    setShowMFA(false);
-    setMfaCode(['', '', '', '', '', '']);
-  };
+  const showMFA = mode === 'mfa'
 
   const handleMfaInput = (index, value) => {
-    if (!/^\d*$/.test(value)) return;
+    if (!/^\d*$/.test(value)) return
 
-    const newCode = [...mfaCode];
-    newCode[index] = value;
-    setMfaCode(newCode);
+    const newCode = [...mfaCode]
+    newCode[index] = value
+    setMfaCode(newCode)
 
     if (value && index < 5) {
-      inputRefs[index + 1].current?.focus();
+      inputRefs[index + 1].current?.focus()
     }
-  };
+  }
 
   const handleMfaKeyDown = (index, e) => {
     if (e.key === 'Backspace' && !mfaCode[index] && index > 0) {
-      inputRefs[index - 1].current?.focus();
+      inputRefs[index - 1].current?.focus()
     }
-  };
+  }
 
-  const handleVerify = () => {
-    const code = mfaCode.join('');
-    if (code.length === 6) {
-      alert('MFA exitoso. Redirigiendo...');
-      onToggleMode('registroAlumno');
-    } else {
-      alert('Por favor complete el código de 6 dígitos.');
+  const handleLoginSubmit = async (event) => {
+    event.preventDefault()
+    if (!onLogin) return
+
+    try {
+      setLoading(true)
+      setError('')
+      await onLogin({ email, password })
+    } catch (loginError) {
+      setError(loginError.message)
+    } finally {
+      setLoading(false)
     }
-  };
+  }
+
+  const handleVerify = async () => {
+    const code = mfaCode.join('')
+    if (code.length === 6) {
+      try {
+        setLoading(true)
+        setError('')
+        await onVerify?.({ pin: code })
+      } catch (verifyError) {
+        setError(verifyError.message)
+      } finally {
+        setLoading(false)
+      }
+    } else {
+      setError('Por favor complete el codigo de 6 digitos.')
+    }
+  }
 
   return (
     <>
@@ -89,19 +120,19 @@ export default function LoginMFAScreen({ onToggleMode }) {
               {/* Login Form View */}
               {!showMFA && (
                 <div id="login-form-container" className="animate-in fade-in slide-in-from-top-2">
-                  <form className="flex flex-col gap-6" id="login-form">
+                  <form className="flex flex-col gap-6" id="login-form" onSubmit={handleLoginSubmit}>
                     <div className="flex flex-col gap-2">
                       <label className="text-xs font-bold text-outline uppercase tracking-widest" htmlFor="email">Email</label>
                       <div className="relative group">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant group-focus-within:text-primary transition-colors" data-icon="mail">mail</span>
-                        <input className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl py-4 pl-12 pr-4 text-on-background focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant/60" id="email" placeholder="name@company.com" type="email" />
+                        <input className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl py-4 pl-12 pr-4 text-on-background focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant/60" id="email" placeholder="name@company.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
                       </div>
                     </div>
                     <div className="flex flex-col gap-2">
                       <label className="text-xs font-bold text-outline uppercase tracking-widest" htmlFor="password">contraseña</label>
                       <div className="relative group">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant group-focus-within:text-primary transition-colors" data-icon="lock">lock</span>
-                        <input className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl py-4 pl-12 pr-12 text-on-background focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant/60" id="password" placeholder="••••••••" type="password" />
+                        <input className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl py-4 pl-12 pr-12 text-on-background focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant/60" id="password" placeholder="••••••••" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                         <button className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary" type="button">
                           <span className="material-symbols-outlined" data-icon="visibility">visibility</span>
                         </button>
@@ -111,8 +142,11 @@ export default function LoginMFAScreen({ onToggleMode }) {
                       </div>
                     </div>
                     {/* Primary Action */}
-                    <button onClick={handleLoginClick} className="w-full bg-primary hover:bg-primary-dim text-on-primary py-4 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center justify-center gap-2" id="login-btn" type="button">
-                      Login
+                    {error && (
+                      <p className="text-sm text-error font-semibold">{error}</p>
+                    )}
+                    <button className="w-full bg-primary hover:bg-primary-dim text-on-primary py-4 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center justify-center gap-2" id="login-btn" type="submit" disabled={loading}>
+                      {loading ? 'Validando...' : 'Login'}
                       <span className="material-symbols-outlined text-xl" data-icon="arrow_forward">arrow_forward</span>
                     </button>
                   </form>
@@ -129,8 +163,11 @@ export default function LoginMFAScreen({ onToggleMode }) {
                       </div>
                       <h3 className="text-2xl font-bold text-on-background">Verifica tu identidad</h3>
                       <p className="text-sm text-on-surface-variant leading-relaxed px-2">
-                        Hemos enviado un código de seguridad de 6 dígitos a su correo electrónico. Ingréselo a continuación.
+                        Hemos enviado un codigo de seguridad de 6 digitos a su correo electronico <strong>{challenge?.email}</strong>. Ingreselo a continuacion.
                       </p>
+                      {challenge?.pinPreview && (
+                        <p className="text-xs font-semibold text-primary">PIN de prueba (dev): {challenge.pinPreview}</p>
+                      )}
                     </div>
                     <div className="flex justify-between gap-2 sm:gap-3" id="mfa-inputs-group">
                       {mfaCode.map((digit, idx) => (
@@ -149,11 +186,14 @@ export default function LoginMFAScreen({ onToggleMode }) {
                       ))}
                     </div>
                     <div className="flex flex-col gap-4 items-center">
-                      <button onClick={handleVerify} className="w-full bg-primary hover:bg-primary-dim text-on-primary py-4 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center justify-center gap-2" id="verify-btn" type="button">
-                        Verificar Código
+                      {error && (
+                        <p className="text-sm text-error font-semibold text-center">{error}</p>
+                      )}
+                      <button onClick={handleVerify} className="w-full bg-primary hover:bg-primary-dim text-on-primary py-4 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center justify-center gap-2" id="verify-btn" type="button" disabled={loading}>
+                        {loading ? 'Verificando...' : 'Verificar Codigo'}
                       </button>
                       <button className="text-sm font-semibold text-primary hover:underline" type="button">No recibiste el código? Reenviar</button>
-                      <button onClick={handleBackToLogin} className="text-xs text-on-surface-variant hover:text-on-background transition-colors flex items-center gap-1" id="back-to-login" type="button">
+                      <button onClick={onBackToLogin} className="text-xs text-on-surface-variant hover:text-on-background transition-colors flex items-center gap-1" id="back-to-login" type="button">
                         <span className="material-symbols-outlined text-sm" data-icon="arrow_back">arrow_back</span>
                         Volver al inicio de sesión
                       </button>
@@ -186,7 +226,7 @@ export default function LoginMFAScreen({ onToggleMode }) {
             {!showMFA && (
               <div id="footer-signup">
                 <p className="text-center text-on-surface-variant text-sm mt-8">Recien comienzas?
-                  <a onClick={(e) => { e.preventDefault(); onToggleMode('signupupdated'); }} className="text-primary font-bold hover:underline cursor-pointer group inline-flex items-center gap-1">
+                  <a onClick={(e) => { e.preventDefault(); onGoToSignup?.(); }} className="text-primary font-bold hover:underline cursor-pointer group inline-flex items-center gap-1">
                     Sign up
                     <span className="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform" data-icon="trending_flat">trending_flat</span>
                   </a>
@@ -197,5 +237,5 @@ export default function LoginMFAScreen({ onToggleMode }) {
         </section>
       </main>
     </>
-  );
+  )
 }

@@ -17,7 +17,7 @@ export default function SignUpUpdatedScreen({ onToggleMode }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log('Formulario Registro Usuario:', formData);
-    onToggleMode('loginmfa'); // optionally go to loginmfa to show creation success
+    onToggleMode('registroAlumno');
   };
 
   return (
@@ -39,7 +39,7 @@ export default function SignUpUpdatedScreen({ onToggleMode }) {
 {/* Narrative Content */}
 <div className="relative z-10 max-w-md">
 <h1 className="text-5xl font-extrabold text-surface-bright leading-tight mb-6">
-                    Planifica tu <span className="text-primary-fixed" style={{fontSize: "3rem"}}>ruta digital</span><span className="" style={{fontSize: "3rem"}}> con precisión.</span></h1>
+                    Planifica tu <span className="text-primary-fixed" style={{fontSize: "3rem"}}>ruta digital</span><span className="" style={{fontSize: "3rem"}}> con precision.</span></h1>
 <p className="text-lg text-surface-variant font-medium leading-relaxed">
                     Únete a una comunidad donde cada interacción es una pincelada en el lienzo de tu identidad profesional.
                 </p>

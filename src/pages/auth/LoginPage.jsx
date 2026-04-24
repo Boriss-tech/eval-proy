@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import LoginScreen from '../../LoginScreen'
+import LoginMFAScreen from '../../LoginMFAScreen'
 import { useAuth } from '../../features/auth/auth-context'
 
 export default function LoginPage() {
@@ -12,9 +12,10 @@ export default function LoginPage() {
   }
 
   return (
-    <LoginScreen
+    <LoginMFAScreen
+      mode="login"
       onLogin={handleLogin}
-      onToggleMode={() => navigate('/registro')}
+      onGoToSignup={() => navigate('/registro')}
     />
   )
 }

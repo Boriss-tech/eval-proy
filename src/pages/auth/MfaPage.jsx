@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import MfaScreen from '../../MfaScreen'
+import LoginMFAScreen from '../../LoginMFAScreen'
 import { useAuth } from '../../features/auth/auth-context'
 
 export default function MfaPage() {
@@ -17,9 +17,10 @@ export default function MfaPage() {
   }
 
   return (
-    <MfaScreen
+    <LoginMFAScreen
+      mode="mfa"
       challenge={challenge}
-      onBack={handleBack}
+      onBackToLogin={handleBack}
       onVerify={handleVerify}
     />
   )
