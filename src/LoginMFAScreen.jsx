@@ -88,8 +88,8 @@ export default function LoginMFAScreen({
                 <span className="material-symbols-outlined text-on-primary text-4xl" data-icon="auto_awesome">auto_awesome</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-4xl font-extrabold tracking-tighter text-surface-container-lowest font-headline">ELBOR2i</span>
-                <span className="text-primary-fixed font-medium tracking-widest text-xs uppercase">gestor digital</span>
+                <span className="text-4xl font-extrabold tracking-tighter text-surface-container-lowest font-headline">EVAL PROY</span>
+                <span className="text-primary-fixed font-medium tracking-widest text-xs uppercase">Gestor de Proyectos</span>
               </div>
             </div>
             <div className="max-w-md">
@@ -108,11 +108,11 @@ export default function LoginMFAScreen({
               <div className="w-12 h-12 bg-primary flex items-center justify-center rounded-xl shadow-lg">
                 <span className="material-symbols-outlined text-on-primary text-2xl" data-icon="auto_awesome">auto_awesome</span>
               </div>
-              <span className="text-2xl font-extrabold tracking-tighter text-on-background font-headline">ELBOR2i</span>
+              <span className="text-2xl font-extrabold tracking-tighter text-on-background font-headline">EVAL PROY</span>
             </div>
             {/* Header Content */}
             <div className="flex flex-col gap-2" id="header-content">
-              <h2 className="text-3xl font-bold text-on-background tracking-tight">Bienvenido a ELBOR2i</h2>
+              <h2 className="text-3xl font-bold text-on-background tracking-tight">Bienvenido a EVAL PROY</h2>
               <p className="text-on-surface-variant">Accede a tu Dashboard para comenzar tu viaje</p>
             </div>
             {/* Container for Swapping Views */}
@@ -227,7 +227,7 @@ export default function LoginMFAScreen({
               <div id="footer-signup">
                 <p className="text-center text-on-surface-variant text-sm mt-8">Recien comienzas?
                   <a onClick={(e) => { e.preventDefault(); onGoToSignup?.(); }} className="text-primary font-bold hover:underline cursor-pointer group inline-flex items-center gap-1">
-                    Sign up
+                    Registrate
                     <span className="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform" data-icon="trending_flat">trending_flat</span>
                   </a>
                 </p>
