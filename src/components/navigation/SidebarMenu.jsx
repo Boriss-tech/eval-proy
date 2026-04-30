@@ -4,6 +4,7 @@ const menuItems = [
   { to: '/dashboard', label: 'General', icon: 'dashboard' },
   { to: '/registro/alumno', label: 'Registro Estudiante', icon: 'school' },
   { to: '/registro/apoderado', label: 'Registro Apoderado', icon: 'family_restroom' },
+  { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/auditoria', label: 'Auditoria', icon: 'history' },
 ]
 

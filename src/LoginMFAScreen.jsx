@@ -10,6 +10,7 @@ export default function LoginMFAScreen({
 }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [mfaCode, setMfaCode] = useState(['', '', '', '', '', ''])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -132,9 +133,9 @@ export default function LoginMFAScreen({
                       <label className="text-xs font-bold text-outline uppercase tracking-widest" htmlFor="password">contraseña</label>
                       <div className="relative group">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant group-focus-within:text-primary transition-colors" data-icon="lock">lock</span>
-                        <input className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl py-4 pl-12 pr-12 text-on-background focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant/60" id="password" placeholder="••••••••" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                        <button className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary" type="button">
-                          <span className="material-symbols-outlined" data-icon="visibility">visibility</span>
+                        <input className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl py-4 pl-12 pr-12 text-on-background focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant/60" id="password" placeholder="••••••••" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required />
+                        <button className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary" type="button" onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+                          <span className="material-symbols-outlined">{showPassword ? 'visibility_off' : 'visibility'}</span>
                         </button>
                       </div>
                       <div className="flex justify-end">

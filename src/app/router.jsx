@@ -6,6 +6,7 @@ import DashboardPage from '../pages/dashboard/DashboardPage'
 import RegistroAlumnoPage from '../pages/registro/RegistroAlumnoPage'
 import RegistroApoderadoPage from '../pages/registro/RegistroApoderadoPage'
 import AuditoriaPage from '../pages/auditoria/AuditoriaPage'
+import AsistenciaPage from '../pages/asistencia/AsistenciaPage'
 import PrivateLayout from '../components/layout/PrivateLayout'
 import { GuestRoute, MfaRoute, ProtectedRoute } from '../features/auth/guards'
 import { useAuth } from '../features/auth/auth-context'
@@ -30,6 +31,7 @@ export default function AppRouter() {
           <Route path="/registro/alumno" element={<RegistroAlumnoPage />} />
           <Route path="/registro/apoderado" element={<RegistroApoderadoPage />} />
           <Route path="/auditoria" element={<AuditoriaPage />} />
+          <Route path="/asistencia" element={<AsistenciaPage />} />
         </Route>
       </Route>
 
