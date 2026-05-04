@@ -4,7 +4,7 @@ const { Pool } = pg
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  host: process.env.PGHOST || '/tmp',
+  host: process.env.PGHOST || 'localhost',
   port: process.env.PGPORT ? Number(process.env.PGPORT) : undefined,
   user: process.env.PGUSER,
   password: process.env.PGPASSWORD,
