@@ -1,15 +1,32 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 
 const menuItems = [
   { to: '/dashboard', label: 'General', icon: 'dashboard' },
-  { to: '/registro/alumno', label: 'Registro Estudiante', icon: 'school' },
-  { to: '/registro/apoderado', label: 'Registro Apoderado', icon: 'family_restroom' },
+  {
+    label: 'Registro',
+    icon: 'app_registration',
+    subItems: [
+      { to: '/registro/alumno', label: 'Estudiante', icon: 'school' },
+      { to: '/registro/apoderado', label: 'Apoderado', icon: 'family_restroom' },
+    ]
+  },
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/calificaciones', label: 'Libro de Calificaciones', icon: 'menu_book' },
   { to: '/auditoria', label: 'Auditoria', icon: 'history' },
 ]
 
 export default function SidebarMenu({ onLogout }) {
+  const [registroOpen, setRegistroOpen] = useState(false)
+  const location = useLocation()
+
+  // Mantener el menú abierto si estamos en alguna ruta de registro
+  useEffect(() => {
+    if (location.pathname.startsWith('/registro')) {
+      setRegistroOpen(true)
+    }
+  }, [location.pathname])
+
   return (
     <aside className="hidden md:flex h-screen w-72 left-0 sticky bg-[#efefff] dark:bg-slate-900 flex-col py-8 z-50 shrink-0">
       <div className="px-8 mb-12">
@@ -18,20 +35,71 @@ export default function SidebarMenu({ onLogout }) {
       </div>
 
       <nav className="flex-1 space-y-2">
-        {menuItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              isActive
-                ? 'flex items-center gap-4 bg-[#ffffff] dark:bg-slate-800 text-[#0058ba] dark:text-blue-400 font-semibold rounded-r-full shadow-sm px-6 py-3 transition-all duration-300 ease-in-out'
-                : 'flex items-center gap-4 text-[#505a81] dark:text-slate-400 px-6 py-3 hover:bg-[#d5dbff]/50 dark:hover:bg-slate-800/50 transition-all duration-300 ease-in-out'
-            }
-          >
-            <span className="material-symbols-outlined">{item.icon}</span>
-            <span className="text-sm font-manrope">{item.label}</span>
-          </NavLink>
-        ))}
+        {menuItems.map((item) => {
+          if (item.subItems) {
+            const isRegistroActive = location.pathname.startsWith('/registro');
+            return (
+              <div key={item.label}>
+                <button
+                  onClick={() => setRegistroOpen(!registroOpen)}
+                  className={`w-full flex items-center justify-between px-6 py-3 transition-all duration-300 ease-in-out ${
+                    isRegistroActive && !registroOpen
+                      ? 'text-[#0058ba] dark:text-blue-400 font-semibold bg-[#ffffff]/60 dark:bg-slate-800/60 rounded-r-full'
+                      : 'text-[#505a81] dark:text-slate-400 hover:bg-[#d5dbff]/50 dark:hover:bg-slate-800/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="material-symbols-outlined">{item.icon}</span>
+                    <span className="text-sm font-manrope">{item.label}</span>
+                  </div>
+                  <span 
+                    className="material-symbols-outlined text-sm transition-transform duration-300" 
+                    style={{ transform: registroOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                  >
+                    expand_more
+                  </span>
+                </button>
+                <div 
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    registroOpen ? 'max-h-40 opacity-100 mt-2 mb-2' : 'max-h-0 opacity-0'
+                  }`}
+                >
+                  <div className="flex flex-col space-y-1 pl-12 pr-4">
+                    {item.subItems.map(subItem => (
+                      <NavLink
+                        key={subItem.to}
+                        to={subItem.to}
+                        className={({ isActive }) =>
+                          isActive
+                            ? 'flex items-center gap-3 bg-[#ffffff] dark:bg-slate-800 text-[#0058ba] dark:text-blue-400 font-semibold rounded-xl shadow-sm px-4 py-2.5 transition-all duration-300 ease-in-out text-sm'
+                            : 'flex items-center gap-3 text-[#505a81] dark:text-slate-400 px-4 py-2.5 hover:bg-[#d5dbff]/50 dark:hover:bg-slate-800/50 rounded-xl transition-all duration-300 ease-in-out text-sm'
+                        }
+                      >
+                        <span className="material-symbols-outlined text-[18px]">{subItem.icon}</span>
+                        <span>{subItem.label}</span>
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )
+          }
+
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                isActive
+                  ? 'flex items-center gap-4 bg-[#ffffff] dark:bg-slate-800 text-[#0058ba] dark:text-blue-400 font-semibold rounded-r-full shadow-sm px-6 py-3 transition-all duration-300 ease-in-out'
+                  : 'flex items-center gap-4 text-[#505a81] dark:text-slate-400 px-6 py-3 hover:bg-[#d5dbff]/50 dark:hover:bg-slate-800/50 transition-all duration-300 ease-in-out'
+              }
+            >
+              <span className="material-symbols-outlined">{item.icon}</span>
+              <span className="text-sm font-manrope">{item.label}</span>
+            </NavLink>
+          )
+        })}
       </nav>
 
       <div className="px-6 mt-auto">

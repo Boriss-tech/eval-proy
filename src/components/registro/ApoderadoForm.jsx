@@ -9,6 +9,7 @@ export default function ApoderadoForm() {
     rut: '',
     genero: '',
     fechaNacimiento: '',
+    nacionalidad: '',
     telefono: '',
     correo: '',
   })
@@ -78,10 +79,24 @@ export default function ApoderadoForm() {
               <input name="fechaNacimiento" value={formData.fechaNacimiento} onChange={handleChange} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" type="date" />
             </div>
             <div className="space-y-2">
+              <label className="text-sm font-semibold text-on-surface-variant px-1">Nacionalidad</label>
+              <select name="nacionalidad" value={formData.nacionalidad} onChange={handleChange} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all">
+                <option disabled value="">Seleccione nacionalidad</option>
+                <option value="Chilena">Chilena</option>
+                <option value="Venezolana">Venezolana</option>
+                <option value="Colombiana">Colombiana</option>
+                <option value="Peruana">Peruana</option>
+                <option value="Haitiana">Haitiana</option>
+                <option value="Argentina">Argentina</option>
+                <option value="Ecuatoriana">Ecuatoriana</option>
+                <option value="Otra">Otra</option>
+              </select>
+            </div>
+            <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Telefono</label>
               <input name="telefono" value={formData.telefono} onChange={handleChange} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant" placeholder="Telefono" type="text" />
             </div>
-            <div className="col-span-full space-y-2">
+            <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Correo Electronico</label>
               <input name="correo" value={formData.correo} onChange={handleChange} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant" placeholder="Correo" type="email" />
             </div>
