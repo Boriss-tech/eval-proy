@@ -7,6 +7,7 @@ const menuItems = [
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/calificaciones', label: 'Libro de Calificaciones', icon: 'menu_book' },
   { to: '/auditoria', label: 'Auditoria', icon: 'history' },
+  { to: '/configuracion', label: 'Configuracion', icon: 'settings' },
 ]
 
 export default function SidebarMenu({ onLogout }) {

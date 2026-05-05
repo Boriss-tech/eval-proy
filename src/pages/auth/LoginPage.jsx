@@ -7,8 +7,8 @@ export default function LoginPage() {
   const { login } = useAuth()
 
   const handleLogin = async ({ email, password }) => {
-    await login({ email, password })
-    navigate('/mfa')
+    const result = await login({ email, password })
+    navigate(result?.mfa_required === false ? '/dashboard' : '/mfa')
   }
 
   return (
