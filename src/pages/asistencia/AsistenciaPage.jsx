@@ -103,7 +103,7 @@ function ResumenDia({ asistencia, selectedDate }) {
       </div>
 
       <div className="flex flex-col gap-3">
-        {barras.map(({ label, valor, pctVal, color }) => (
+        {barras.map(({ label, pctVal, color }) => (
           <div key={label}>
             <div className="flex justify-between text-xs mb-1">
               <span className="text-on-surface-variant font-medium">{label}</span>

@@ -2,8 +2,8 @@ import bcrypt from 'bcryptjs'
 import { query } from '../db.js'
 import { sendMfaCodeEmail } from '../mailer.js'
 import { saveAudit } from './audit.service.js'
+import { getRuntimeConfig } from './config.service.js'
 
-const MFA_EXPIRES_MINUTES = Number(process.env.MFA_EXPIRES_MINUTES || 10)
 const ENABLE_PIN_PREVIEW = process.env.ENABLE_PIN_PREVIEW === 'true'
 
 function makeHttpError(status, message) {
@@ -20,6 +20,13 @@ async function verifyPassword(password, storedHash) {
 }
 
 export async function loginWithPassword({ email, password, ipAddress, userAgent }) {
+  const runtimeConfig = await getRuntimeConfig()
+  const mfaConfig = runtimeConfig.mfa || {}
+  const mfaEnabled = mfaConfig.enabled !== false
+  const mfaPinLength = Number(mfaConfig.pinLength || 6)
+  const mfaExpiresMinutes = Number(mfaConfig.expiresMinutes || process.env.MFA_EXPIRES_MINUTES || 10)
+  const mfaMaxAttempts = Number(mfaConfig.maxAttempts || 5)
+
   const userResult = await query(
     `
       SELECT u.id, u.correo, u.password_hash, u.activo, p.nombres
@@ -61,7 +68,34 @@ export async function loginWithPassword({ email, password, ipAddress, userAgent 
     throw makeHttpError(401, 'Credenciales invalidas.')
   }
 
-  const pin = `${Math.floor(100000 + Math.random() * 900000)}`
+  if (!mfaEnabled) {
+    await query('UPDATE usuarios SET ultimo_login_at = NOW() WHERE id = $1', [user.id])
+    await saveAudit({
+      userId: user.id,
+      eventType: 'LOGIN_SUCCESS',
+      result: 'SUCCESS',
+      entityType: 'usuarios',
+      entityId: user.id,
+      description: 'Login completado sin MFA (configuracion global)',
+      ipAddress,
+      userAgent,
+      metadata: { channel: 'password_only' },
+    })
+
+    return {
+      authenticated: true,
+      mfa_required: false,
+      user: {
+        id: user.id,
+        email: user.correo,
+        nombre: user.nombres,
+      },
+    }
+  }
+
+  const min = 10 ** (mfaPinLength - 1)
+  const max = (10 ** mfaPinLength) - 1
+  const pin = `${Math.floor(min + Math.random() * (max - min + 1))}`
   const pinHash = await bcrypt.hash(pin, 10)
 
   const mfaResult = await query(
@@ -76,10 +110,10 @@ export async function loginWithPassword({ email, password, ipAddress, userAgent 
         maximo_intentos,
         ip_solicitud,
         user_agent_solicitud
-      ) VALUES ($1, 'login', 'email', $2, NOW() + ($5 || ' minutes')::interval, 0, 5, $3, $4)
+      ) VALUES ($1, 'login', 'email', $2, NOW() + ($5 || ' minutes')::interval, 0, $6, $3, $4)
       RETURNING id
     `,
-    [user.id, pinHash, ipAddress, userAgent, String(MFA_EXPIRES_MINUTES)],
+    [user.id, pinHash, ipAddress, userAgent, String(mfaExpiresMinutes), mfaMaxAttempts],
   )
 
   const challengeId = mfaResult.rows[0].id

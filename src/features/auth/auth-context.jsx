@@ -24,6 +24,14 @@ export function AuthProvider({ children }) {
 
   const login = async ({ email, password }) => {
     const response = await loginWithPassword({ email, password })
+
+    if (response.authenticated && response.user) {
+      setUser(response.user)
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(response.user))
+      setChallenge(null)
+      return response
+    }
+
     setChallenge({
       challengeId: response.challenge_id,
       email: response.email,
