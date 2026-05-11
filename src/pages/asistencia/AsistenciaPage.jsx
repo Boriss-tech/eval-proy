@@ -4,7 +4,7 @@ import { useState } from 'react'
 const cursosData = [
   {
     id: 1,
-    nombre: 'Primero Básico A',
+    nombre: 'Primero Básico',
     nivel: '1° Básico',
     docente: 'Prof. Martínez',
     alumnos: [
@@ -17,7 +17,7 @@ const cursosData = [
   },
   {
     id: 2,
-    nombre: 'Segundo Básico B',
+    nombre: 'Segundo Básico',
     nivel: '2° Básico',
     docente: 'Prof. González',
     alumnos: [
@@ -29,7 +29,7 @@ const cursosData = [
   },
   {
     id: 3,
-    nombre: 'Tercero Básico A',
+    nombre: 'Tercero Básico',
     nivel: '3° Básico',
     docente: 'Prof. López',
     alumnos: [
@@ -212,7 +212,6 @@ export default function AsistenciaPage() {
               value={selectedDate}
               onChange={(e) => {
                 setSelectedDate(e.target.value)
-                setCursoAbierto(cursosData[0].id) // Abrir el primer curso automáticamente
               }}
             />
           </div>

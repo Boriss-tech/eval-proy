@@ -56,9 +56,18 @@ function inicializarCalificaciones(cursos) {
 
 export default function CalificacionesPage() {
   const [calificaciones, setCalificaciones] = useState(() => inicializarCalificaciones(cursosData))
-  const [cursoAbierto, setCursoAbierto] = useState(cursosData[0].id)
-  const [asignaturasAbiertas, setAsignaturasAbiertas] = useState({ [cursosData[0].id]: ASIGNATURAS[0] })
+  const [cursoAbierto, setCursoAbierto] = useState(null)
+  const [asignaturasAbiertas, setAsignaturasAbiertas] = useState({})
   const [guardado, setGuardado] = useState(false)
+  const [alumnosSeleccionados, setAlumnosSeleccionados] = useState([])
+
+  const toggleAlumnoSelection = (alumnoId) => {
+    setAlumnosSeleccionados(prev => 
+      prev.includes(alumnoId) 
+        ? prev.filter(id => id !== alumnoId)
+        : [...prev, alumnoId]
+    )
+  }
 
   const handleGuardar = () => {
     setGuardado(true)
@@ -93,8 +102,26 @@ export default function CalificacionesPage() {
   }
 
   // calcular
-  const activeCourse = cursosData.find(c => c.id === cursoAbierto) || cursosData[0]
-  const activeAsignatura = asignaturasAbiertas[activeCourse.id]
+  const activeCourse = cursoAbierto ? cursosData.find(c => c.id === cursoAbierto) : null
+  const activeAsignatura = activeCourse ? asignaturasAbiertas[activeCourse.id] : null
+
+  // Calcular porcentaje de progreso del curso
+  let progresoPorcentaje = 0
+  if (activeCourse) {
+    let totalNotas = 0
+    let notasIngresadas = 0
+    ASIGNATURAS.forEach(asignatura => {
+      activeCourse.alumnos.forEach(alumno => {
+        const key = `${activeCourse.id}-${asignatura}-${alumno.id}`
+        const grades = calificaciones[key] || ['', '', '', '', '']
+        totalNotas += 5
+        grades.forEach(g => {
+          if (g !== '') notasIngresadas++
+        })
+      })
+    })
+    progresoPorcentaje = totalNotas > 0 ? Math.round((notasIngresadas / totalNotas) * 100) : 0
+  }
 
   return (
     <main className="h-screen overflow-y-auto bg-surface flex-1">
@@ -190,11 +217,10 @@ export default function CalificacionesPage() {
                                       <p className="text-sm text-on-surface-variant">Asignatura: {asignatura}</p>
                                     </div>
                                     <div className="flex gap-2">
-                                      <button className="flex items-center gap-2 text-xs font-bold text-on-surface-variant bg-surface-container-low px-4 py-2 rounded-lg hover:bg-surface-container transition-colors">
-                                        <span className="material-symbols-outlined text-sm">filter_list</span>
-                                        Filtrar
-                                      </button>
-                                      <button className="flex items-center gap-2 text-xs font-bold text-primary bg-primary-container/20 px-4 py-2 rounded-lg hover:bg-primary-container/30 transition-colors">
+                                      <button 
+                                        disabled={alumnosSeleccionados.length === 0}
+                                        className={`flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${alumnosSeleccionados.length === 0 ? 'bg-surface-variant/30 text-on-surface-variant/50 cursor-not-allowed' : 'text-primary bg-primary-container/20 hover:bg-primary-container/30'}`}
+                                      >
                                         <span className="material-symbols-outlined text-sm">download</span>
                                         Exportar
                                       </button>
@@ -227,9 +253,16 @@ export default function CalificacionesPage() {
                                           <tr key={alumno.id} className="group hover:bg-surface-container-low/50 transition-colors rounded-xl">
                                             <td className="px-4 py-3 bg-surface-container-low group-hover:bg-surface-container rounded-l-xl">
                                               <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-bold border-2 border-surface">
-                                                  {alumno.nombre.substring(0, 2).toUpperCase()}
-                                                </div>
+                                                <button 
+                                                  onClick={() => toggleAlumnoSelection(alumno.id)}
+                                                  className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold border-2 transition-all ${alumnosSeleccionados.includes(alumno.id) ? 'bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]' : 'bg-surface-variant text-on-surface-variant border-surface hover:border-primary/50'}`}
+                                                >
+                                                  {alumnosSeleccionados.includes(alumno.id) ? (
+                                                    <span className="material-symbols-outlined">check</span>
+                                                  ) : (
+                                                    alumno.nombre.substring(0, 2).toUpperCase()
+                                                  )}
+                                                </button>
                                                 <div>
                                                   <p className="text-sm font-bold text-on-background">{alumno.nombre}</p>
                                                   <p className="text-[10px] text-on-surface-variant uppercase font-medium">ID: 100{alumno.id}</p>
@@ -291,14 +324,17 @@ export default function CalificacionesPage() {
               <h5 className="text-sm font-bold uppercase tracking-widest opacity-80 mb-4">Progreso del Curso</h5>
               <div className="flex items-end gap-2 mb-2">
                 <span className="text-4xl font-black">
-                  {activeCourse ? '65%' : '0%'}
+                  {activeCourse ? `${progresoPorcentaje}%` : '0%'}
                 </span>
                 <span className="text-xs font-bold pb-2 opacity-80">Ingresado</span>
               </div>
-              <div className="w-full bg-on-primary/20 h-2 rounded-full mb-6">
-                <div className="bg-on-primary w-[65%] h-full rounded-full"></div>
+              <div className="w-full bg-on-primary/20 h-2 rounded-full mb-6 overflow-hidden">
+                <div 
+                  className="bg-on-primary h-full rounded-full transition-all duration-500 ease-out"
+                  style={{ width: activeCourse ? `${progresoPorcentaje}%` : '0%' }}
+                ></div>
               </div>
-              <p className="text-xs font-medium opacity-90 leading-relaxed">Mostrando progreso global para {activeCourse.nombre}</p>
+              <p className="text-xs font-medium opacity-90 leading-relaxed">Mostrando progreso global para {activeCourse ? activeCourse.nombre : 'el curso seleccionado'}</p>
             </div>
             <span className="material-symbols-outlined absolute -bottom-6 -right-6 text-9xl opacity-10 rotate-12" style={{ fontVariationSettings: "'FILL' 1" }}>analytics</span>
           </div>
