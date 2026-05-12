@@ -9,6 +9,7 @@ const menuItems = [
     subItems: [
       { to: '/registro/alumno', label: 'Estudiante', icon: 'school' },
       { to: '/registro/apoderado', label: 'Apoderado', icon: 'family_restroom' },
+      { to: '/registro/docente', label: 'Docente', icon: 'badge' },
     ]
   },
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PDFDocument } from 'pdf-lib'
 
 const cursosData = [
   {
@@ -72,6 +73,71 @@ export default function CalificacionesPage() {
   const handleGuardar = () => {
     setGuardado(true)
     setTimeout(() => setGuardado(false), 3000)
+  }
+
+  const handleExportar = async () => {
+    try {
+      const url = '/templates/notas.pdf'
+      const templateBytes = await fetch(url).then(res => res.arrayBuffer())
+
+      for (const alumnoId of alumnosSeleccionados) {
+        let alumno = null
+        let curso = null
+        for (const c of cursosData) {
+          const a = c.alumnos.find(x => x.id === alumnoId)
+          if (a) {
+            alumno = a
+            curso = c
+            break
+          }
+        }
+        if (!alumno) continue
+
+        const pdfDoc = await PDFDocument.load(templateBytes)
+        const form = pdfDoc.getForm()
+
+        form.getTextField('nombre_alumno').setText(alumno.nombre)
+        form.getTextField('nombre_profesor').setText(curso.docente)
+        form.getTextField('curso').setText(curso.nombre)
+        form.getTextField('ano').setText('2026')
+
+        const mapAsignatura = {
+          'Matemáticas': 'matematicas',
+          'Inglés': 'lenguaje',
+          'Historia': 'historia'
+        }
+
+        ASIGNATURAS.forEach(asignatura => {
+          const key = `${curso.id}-${asignatura}-${alumno.id}`
+          const grades = calificaciones[key] || ['', '', '', '', '']
+          const prefix = mapAsignatura[asignatura]
+
+          for (let i = 0; i < 5; i++) {
+            if (grades[i]) {
+              form.getTextField(`${prefix}_n${i + 1}`).setText(grades[i])
+            }
+          }
+          const nf = calculateFinalGrade(grades)
+          if (nf !== '-') {
+            form.getTextField(`${prefix}_nf`).setText(nf)
+          }
+        })
+
+        form.flatten() // Hace que el PDF ya no sea editable
+
+        const pdfBytes = await pdfDoc.save()
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' })
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(blob)
+        link.download = `Boletin_${alumno.nombre.replace(/, /g, '_')}.pdf`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+      }
+    } catch (error) {
+      console.error('Error exporting PDF:', error)
+      alert('Hubo un error al exportar el PDF. Revisa la consola.')
+    }
   }
 
   const handleGradeChange = (cursoId, asignatura, alumnoId, gradeIndex, value) => {
@@ -219,6 +285,7 @@ export default function CalificacionesPage() {
                                     <div className="flex gap-2">
                                       <button 
                                         disabled={alumnosSeleccionados.length === 0}
+                                        onClick={handleExportar}
                                         className={`flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${alumnosSeleccionados.length === 0 ? 'bg-surface-variant/30 text-on-surface-variant/50 cursor-not-allowed' : 'text-primary bg-primary-container/20 hover:bg-primary-container/30'}`}
                                       >
                                         <span className="material-symbols-outlined text-sm">download</span>
