@@ -18,6 +18,7 @@ const menuItems = [
   },
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/calificaciones', label: 'Libro de Calificaciones', icon: 'menu_book' },
+  { to: '/registro/gestion-docentes', label: 'Gestión Docentes', icon: 'manage_accounts', roles: ['ADMIN'] },
   { to: '/auditoria', label: 'Auditoria', icon: 'history', roles: ['ADMIN'] },
   { to: '/configuracion', label: 'Configuracion', icon: 'settings', roles: ['ADMIN'] },
 ]

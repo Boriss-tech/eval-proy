@@ -1,0 +1,12 @@
+import { Router } from 'express'
+import * as docentesController from '../controllers/docentes.controller.js'
+
+const router = Router()
+
+router.get('/', docentesController.getAllDocentes)
+router.get('/opciones', docentesController.getOpciones)
+router.get('/:id/asignaciones', docentesController.getAsignaciones)
+router.post('/:id/asignaciones', docentesController.asignar)
+router.delete('/asignaciones/:id_asignacion', docentesController.desasignar)
+
+export default router
