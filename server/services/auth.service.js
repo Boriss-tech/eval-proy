@@ -29,10 +29,14 @@ export async function loginWithPassword({ email, password, ipAddress, userAgent 
 
   const userResult = await query(
     `
-      SELECT u.id, u.correo, u.password_hash, u.activo, p.nombres
+      SELECT u.id, u.correo, u.password_hash, u.activo, p.nombres,
+             r.codigo AS role
       FROM usuarios u
       LEFT JOIN personas p ON p.id = u.id_persona
+      LEFT JOIN usuario_roles ur ON ur.id_usuario = u.id
+      LEFT JOIN roles r ON r.id = ur.id_rol
       WHERE u.correo = $1
+      LIMIT 1
     `,
     [email],
   )
@@ -89,6 +93,7 @@ export async function loginWithPassword({ email, password, ipAddress, userAgent 
         id: user.id,
         email: user.correo,
         nombre: user.nombres,
+        role: user.role || null,
       },
     }
   }
@@ -166,10 +171,13 @@ export async function verifyMfa({ challengeId, pin, ipAddress, userAgent }) {
     `
       SELECT m.id, m.id_usuario, m.codigo_hash, m.expira_at, m.consumido_at,
              m.intentos_realizados, m.maximo_intentos,
-             u.correo, p.nombres
+             u.correo, p.nombres,
+             r.codigo AS role
       FROM codigos_mfa m
       JOIN usuarios u ON u.id = m.id_usuario
       LEFT JOIN personas p ON p.id = u.id_persona
+      LEFT JOIN usuario_roles ur ON ur.id_usuario = u.id
+      LEFT JOIN roles r ON r.id = ur.id_rol
       WHERE m.id = $1
     `,
     [challengeId],
@@ -254,6 +262,7 @@ export async function verifyMfa({ challengeId, pin, ipAddress, userAgent }) {
       id: challenge.id_usuario,
       email: challenge.correo,
       nombre: challenge.nombres,
+      role: challenge.role || null,
     },
   }
 }

@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { formatRut, validateRut } from '../../utils/rutValidator'
 
 export default function DocenteForm() {
+  const [rutError, setRutError] = useState(false)
   const [formData, setFormData] = useState({
     nombre: '',
     apellidoPaterno: '',
@@ -17,14 +19,27 @@ export default function DocenteForm() {
 
   const handleChange = (event) => {
     const { name, value } = event.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    if (name === 'rut') {
+      const formatted = formatRut(value)
+      setFormData((prev) => ({ ...prev, rut: formatted }))
+      setRutError(false)
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }))
+    }
+  }
+
+  const handleBlurRut = (event) => {
+    const { value } = event.target
+    if (value && !validateRut(value)) {
+      setRutError(true)
+    }
   }
   
   const handleCursoChange = (index, value) => {
     const newCursos = [...cursos]
     newCursos[index] = value
     
-    // Si es el último select y se eligió un valor, agregamos uno nuevo vacío
+    // Si es el ultimo select y se eligio un valor, agregamos uno nuevo vacio
     if (index === newCursos.length - 1 && value !== '') {
       newCursos.push('')
     }
@@ -34,7 +49,11 @@ export default function DocenteForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    // Filtramos los cursos vacíos antes de enviar
+    if (formData.rut && !validateRut(formData.rut)) {
+      setRutError(true)
+      return
+    }
+    // Filtramos los cursos vacios antes de enviar
     const cursosSeleccionados = cursos.filter(c => c !== '')
     console.log('Formulario Docente enviado:', { ...formData, cursos: cursosSeleccionados })
   }
@@ -70,7 +89,8 @@ export default function DocenteForm() {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Rut</label>
-              <input name="rut" value={formData.rut} onChange={handleChange} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant" placeholder="Rut" type="text" />
+              <input name="rut" value={formData.rut} onChange={handleChange} onBlur={handleBlurRut} className={`w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:border-primary transition-all placeholder:text-outline-variant ${rutError ? 'ring-2 ring-red-500 border-red-500 focus:ring-red-500 focus:border-red-500' : 'focus:ring-primary'}`} placeholder="Ej: 12.345.678-9" type="text" maxLength={12} />
+              {rutError && <p className="text-red-500 text-xs font-medium px-1">RUT invalido. Por favor, verifique.</p>}
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Genero</label>

@@ -1,11 +1,15 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import { useAuth } from '../../features/auth/auth-context'
 
+// roles: si está definido, solo esos roles pueden ver el ítem.
+// Si no está definido, es visible para todos los autenticados.
 const menuItems = [
   { to: '/dashboard', label: 'General', icon: 'dashboard' },
   {
     label: 'Registro',
     icon: 'app_registration',
+    roles: ['ADMIN', 'DIRECTIVO'],
     subItems: [
       { to: '/registro/alumno', label: 'Estudiante', icon: 'school' },
       { to: '/registro/apoderado', label: 'Apoderado', icon: 'family_restroom' },
@@ -14,13 +18,19 @@ const menuItems = [
   },
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/calificaciones', label: 'Libro de Calificaciones', icon: 'menu_book' },
-  { to: '/auditoria', label: 'Auditoria', icon: 'history' },
-  { to: '/configuracion', label: 'Configuracion', icon: 'settings' },
+  { to: '/auditoria', label: 'Auditoria', icon: 'history', roles: ['ADMIN'] },
+  { to: '/configuracion', label: 'Configuracion', icon: 'settings', roles: ['ADMIN'] },
 ]
 
 export default function SidebarMenu({ onLogout }) {
   const [registroOpen, setRegistroOpen] = useState(false)
   const location = useLocation()
+  const { role } = useAuth()
+
+  // Filtrar ítems según el rol del usuario
+  const visibleItems = menuItems.filter(item =>
+    !item.roles || item.roles.includes(role)
+  )
 
   // Mantener el menú abierto si estamos en alguna ruta de registro
   useEffect(() => {
@@ -37,7 +47,7 @@ export default function SidebarMenu({ onLogout }) {
       </div>
 
       <nav className="flex-1 space-y-2">
-        {menuItems.map((item) => {
+        {visibleItems.map((item) => {
           if (item.subItems) {
             const isRegistroActive = location.pathname.startsWith('/registro');
             return (
@@ -117,3 +127,5 @@ export default function SidebarMenu({ onLogout }) {
     </aside>
   )
 }
+
+

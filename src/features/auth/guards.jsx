@@ -20,3 +20,11 @@ export function MfaRoute() {
 
   return hasMfaChallenge ? <Outlet /> : <Navigate replace to="/login" />
 }
+
+// Solo permite acceso a usuarios con rol ADMIN
+export function AdminRoute() {
+  const { isAuthenticated, isAdmin } = useAuth()
+  if (!isAuthenticated) return <Navigate replace to="/login" />
+  if (!isAdmin) return <Navigate replace to="/dashboard" />
+  return <Outlet />
+}

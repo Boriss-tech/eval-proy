@@ -11,7 +11,7 @@ import AsistenciaPage from '../pages/asistencia/AsistenciaPage'
 import CalificacionesPage from '../pages/calificaciones/CalificacionesPage'
 import ConfiguracionPage from '../pages/configuracion/ConfiguracionPage'
 import PrivateLayout from '../components/layout/PrivateLayout'
-import { GuestRoute, MfaRoute, ProtectedRoute } from '../features/auth/guards'
+import { GuestRoute, MfaRoute, ProtectedRoute, AdminRoute } from '../features/auth/guards'
 import { useAuth } from '../features/auth/auth-context'
 
 export default function AppRouter() {
@@ -31,13 +31,16 @@ export default function AppRouter() {
       <Route element={<ProtectedRoute />}>
         <Route element={<PrivateLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/registro/alumno" element={<RegistroAlumnoPage />} />
-          <Route path="/registro/apoderado" element={<RegistroApoderadoPage />} />
-          <Route path="/registro/docente" element={<RegistroDocentePage />} />
-          <Route path="/auditoria" element={<AuditoriaPage />} />
           <Route path="/asistencia" element={<AsistenciaPage />} />
           <Route path="/calificaciones" element={<CalificacionesPage />} />
-          <Route path="/configuracion" element={<ConfiguracionPage />} />
+          
+          <Route element={<AdminRoute />}>
+            <Route path="/registro/alumno" element={<RegistroAlumnoPage />} />
+            <Route path="/registro/apoderado" element={<RegistroApoderadoPage />} />
+            <Route path="/registro/docente" element={<RegistroDocentePage />} />
+            <Route path="/auditoria" element={<AuditoriaPage />} />
+            <Route path="/configuracion" element={<ConfiguracionPage />} />
+          </Route>
         </Route>
       </Route>
 
