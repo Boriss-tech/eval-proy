@@ -58,6 +58,12 @@ export default function AlumnoForm({ onSuccess, onCancel, embedded = false }) {
     event.preventDefault()
     setError('')
     setSuccess('')
+
+    if (!validateRut(formData.rut)) {
+      setRutError(true)
+      return
+    }
+
     setIsSubmitting(true)
 
     try {
@@ -123,11 +129,6 @@ export default function AlumnoForm({ onSuccess, onCancel, embedded = false }) {
     } finally {
       setIsSubmitting(false)
     }
-    if (formData.rut && !validateRut(formData.rut)) {
-      setRutError(true)
-      return
-    }
-    console.log('Formulario Alumno enviado:', formData)
   }
 
   return (
@@ -163,8 +164,7 @@ export default function AlumnoForm({ onSuccess, onCancel, embedded = false }) {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Rut</label>
-              <input name="rut" value={formData.rut} onChange={handleChange} maxLength={20} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant" placeholder="Rut (ej: 12345678-9)" type="text" required />
-              <input name="rut" value={formData.rut} onChange={handleChange} onBlur={handleBlurRut} className={`w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:border-primary transition-all placeholder:text-outline-variant ${rutError ? 'ring-2 ring-red-500 border-red-500 focus:ring-red-500 focus:border-red-500' : 'focus:ring-primary'}`} placeholder="Ej: 12.345.678-9" type="text" maxLength={12} />
+              <input name="rut" value={formData.rut} onChange={handleChange} onBlur={handleBlurRut} className={`w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:border-primary transition-all placeholder:text-outline-variant ${rutError ? 'ring-2 ring-red-500 border-red-500 focus:ring-red-500 focus:border-red-500' : 'focus:ring-primary'}`} placeholder="Ej: 12.345.678-9" type="text" maxLength={12} required />
               {rutError && <p className="text-red-500 text-xs font-medium px-1">RUT invalido. Por favor, verifique.</p>}
             </div>
             <div className="space-y-2">

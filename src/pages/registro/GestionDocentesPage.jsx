@@ -11,31 +11,59 @@ export default function GestionDocentesPage() {
   const [selectedOpcion, setSelectedOpcion] = useState('')
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    let mounted = true
 
-  const fetchData = async () => {
-    setLoading(true)
-    try {
-      const [resDocentes, resOpciones] = await Promise.all([
-        fetch(`${API_BASE}/api/docentes`).then(res => res.json()),
-        fetch(`${API_BASE}/api/docentes/opciones`).then(res => res.json())
-      ])
-      setDocentes(resDocentes)
-      setOpciones(resOpciones)
-    } catch (error) {
-      console.error('Error fetching data:', error)
+    async function loadInitialData() {
+      try {
+        const [resDocentes, resOpciones] = await Promise.all([
+          fetch(`${API_BASE}/api/docentes`),
+          fetch(`${API_BASE}/api/docentes/opciones`),
+        ])
+
+        const resDocentesRaw = await resDocentes.json().catch(() => ({}))
+        const resOpcionesRaw = await resOpciones.json().catch(() => ({}))
+
+        const docentesData = Array.isArray(resDocentesRaw)
+          ? resDocentesRaw
+          : (resDocentesRaw.data || [])
+
+        const opcionesData = Array.isArray(resOpcionesRaw)
+          ? resOpcionesRaw
+          : (resOpcionesRaw.data || [])
+
+        if (mounted) {
+          setDocentes(docentesData)
+          setOpciones(opcionesData)
+          setLoading(false)
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error)
+        if (mounted) setLoading(false)
+      }
     }
-    setLoading(false)
-  }
+
+    loadInitialData()
+
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   const loadAsignaciones = async (docenteId) => {
     try {
       const res = await fetch(`${API_BASE}/api/docentes/${docenteId}/asignaciones`)
-      const data = await res.json()
-      setAsignaciones(data)
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        console.error('Error fetching asignaciones:', data.message || 'Respuesta no OK')
+        setAsignaciones([])
+        return
+      }
+
+      setAsignaciones(Array.isArray(data) ? data : (data.data || []))
     } catch (error) {
       console.error('Error fetching asignaciones:', error)
+      setAsignaciones([])
     }
   }
 
@@ -48,10 +76,19 @@ export default function GestionDocentesPage() {
     if (!selectedOpcion || !selectedDocente) return
     
     try {
+      const [id_curso, id_asignatura] = String(selectedOpcion)
+        .split(':')
+        .map((value) => Number(value))
+
+      if (!Number.isInteger(id_curso) || !Number.isInteger(id_asignatura)) {
+        alert('Opción de curso/asignatura inválida.')
+        return
+      }
+
       const res = await fetch(`${API_BASE}/api/docentes/${selectedDocente.id}/asignaciones`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id_curso_asignatura: selectedOpcion })
+        body: JSON.stringify({ id_curso, id_asignatura })
       })
       
       if (res.ok) {

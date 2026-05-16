@@ -139,8 +139,9 @@ Privadas:
 - `DashboardPage`: entrada al panel privado.
 - `RegistroAlumnoPage`: muestra listado paginado de estudiantes y abre formulario en modal para crear nuevos registros.
 - `RegistroApoderadoPage`: muestra listado paginado de apoderados y abre formulario en modal para crear nuevos registros.
+- `RegistroMatriculasPage`: muestra listado paginado de matriculas y permite crear/cerrar matriculas.
 - `AuditoriaPage`: consulta y muestra eventos desde backend con paginacion.
-- `AsistenciaPage`: vista avanzada con estado local/mock (persistencia pendiente).
+- `AsistenciaPage`: toma de asistencia con persistencia real por curso-asignatura-fecha y guardado por asignatura abierta.
 - `CalificacionesPage`: vista avanzada con estado local/mock (persistencia pendiente).
 
 ---
@@ -177,7 +178,16 @@ Privadas:
   - `GET /api/asignaturas?page=1&limit=10`
   - `GET /api/asignaturas/options`
   - `POST /api/asignaturas`
-  - `PUT /api/asignaturas/:id`
+   - `PUT /api/asignaturas/:id`
+   - `GET /api/matriculas?page=1&limit=10`
+   - `GET /api/matriculas/options`
+   - `GET /api/matriculas/alumno/:alumnoId`
+   - `POST /api/matriculas`
+   - `POST /api/matriculas/:id/cerrar`
+   - `GET /api/asistencia/cursos`
+   - `GET /api/asistencia/cursos/:cursoId/asignaturas?fecha=YYYY-MM-DD`
+   - `GET /api/asistencia/cursos/:cursoId/asignaturas/:cursoAsignaturaId/alumnos?fecha=YYYY-MM-DD`
+   - `POST /api/asistencia/lote`
 
 ### Capas internas
 
@@ -208,6 +218,9 @@ Script principal:
 - `db/postgres/migrations/001_configuracion.sql`
 - `db/postgres/migrations/002_apoderados.sql`
 - `db/postgres/migrations/003_horarios_bloques.sql`
+- `db/postgres/migrations/004_curso_asignaturas_horarios_fix.sql`
+- `db/postgres/migrations/005_asistencias_por_curso_asignatura.sql`
+- `db/postgres/migrations/006_matriculas_activas_unicas.sql`
 
 Tablas relevantes para acceso y trazabilidad:
 
@@ -254,10 +267,15 @@ Tablas de dominio funcional:
 - Gestion Academica: Validacion de conflictos de horario en backend (evitar superposicion de bloques).
 - Regla de negocio en cursos: `nivel` solo se permite desde catalogo predefinido backend/frontend.
 - Regla de negocio en malla: cada asignatura puede tener multiples bloques en diferentes dias/horas.
+- Asistencia: listado de cursos por rol (admin ve todos; docente ve cursos asignados).
+- Asistencia: carga de asignaturas por curso y fecha usando dia_semana de la malla horaria.
+- Asistencia: carga de alumnos activos por curso y lectura de estado existente por fecha.
+- Asistencia: guardado por lote con upsert en `asistencias` por `(id_matricula_alumno, id_curso_asignatura, fecha_asistencia)`.
+- Matriculas: gestion de alta y cierre manual con regla de una sola matricula ACTIVA por alumno.
 
 ### Funcionalidad parcial (vista avanzada, logica local)
 
-- Asistencia: UI y manejo local listos, API de guardado pendiente.
+- Calificaciones: UI y manejo local listos, API de guardado pendiente.
 - Calificaciones: UI y calculo local listos, API de guardado pendiente.
 
 ---

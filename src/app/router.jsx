@@ -7,6 +7,7 @@ import RegistroAlumnoPage from '../pages/registro/RegistroAlumnoPage'
 import RegistroApoderadoPage from '../pages/registro/RegistroApoderadoPage'
 import RegistroDocentePage from '../pages/registro/RegistroDocentePage'
 import GestionDocentesPage from '../pages/registro/GestionDocentesPage'
+import RegistroMatriculasPage from '../pages/registro/RegistroMatriculasPage'
 import AuditoriaPage from '../pages/auditoria/AuditoriaPage'
 import AsistenciaPage from '../pages/asistencia/AsistenciaPage'
 import CalificacionesPage from '../pages/calificaciones/CalificacionesPage'
@@ -42,6 +43,7 @@ export default function AppRouter() {
             <Route path="/registro/alumno" element={<RegistroAlumnoPage />} />
             <Route path="/registro/apoderado" element={<RegistroApoderadoPage />} />
             <Route path="/registro/docente" element={<RegistroDocentePage />} />
+            <Route path="/registro/matriculas" element={<RegistroMatriculasPage />} />
             <Route path="/registro/gestion-docentes" element={<GestionDocentesPage />} />
             <Route path="/auditoria" element={<AuditoriaPage />} />
             <Route path="/configuracion" element={<ConfiguracionPage />} />

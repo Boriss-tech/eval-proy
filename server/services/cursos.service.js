@@ -65,7 +65,10 @@ export async function listCursos({ page = 1, limit = 10 }) {
         c.created_at,
         COUNT(ca.id)::int AS asignaturas_configuradas
       FROM cursos c
-      LEFT JOIN curso_asignaturas ca ON ca.id_curso = c.id
+      LEFT JOIN curso_asignaturas ca
+        ON ca.id_curso = c.id
+       AND ca.dia_semana IS NOT NULL
+       AND ca.hora_inicio IS NOT NULL
       GROUP BY c.id, c.anio_academico, c.nivel, c.paralelo, c.nombre, c.activo, c.created_at
       ORDER BY c.created_at DESC
       LIMIT $1 OFFSET $2
@@ -180,9 +183,26 @@ export async function listCursoAsignaturas(cursoId, diaSemana = null) {
       ca.hora_inicio,
       ca.bloques,
       a.codigo AS asignatura_codigo,
-      a.nombre AS asignatura_nombre
+      a.nombre AS asignatura_nombre,
+      COALESCE(docentes_por_asignatura.docentes_asignados, 'Sin asignar') AS docentes_asignados
     FROM curso_asignaturas ca
     JOIN asignaturas a ON a.id = ca.id_asignatura
+    LEFT JOIN (
+      SELECT
+        ca2.id_curso,
+        ca2.id_asignatura,
+        string_agg(
+          DISTINCT trim(concat_ws(' ', p.nombres, p.apellido_paterno, p.apellido_materno)),
+          ', '
+        ) AS docentes_asignados
+      FROM curso_asignaturas ca2
+      JOIN docente_curso_asignaturas dca ON dca.id_curso_asignatura = ca2.id
+      JOIN docentes d ON d.id = dca.id_docente
+      JOIN personas p ON p.id = d.id_persona
+      GROUP BY ca2.id_curso, ca2.id_asignatura
+    ) AS docentes_por_asignatura
+      ON docentes_por_asignatura.id_curso = ca.id_curso
+     AND docentes_por_asignatura.id_asignatura = ca.id_asignatura
     WHERE ca.id_curso = $1
   `
   const params = [id]

@@ -139,13 +139,15 @@ function Calendario({ horarios, onEliminar, onDrop, dragOverCell, onDropWrapper 
                       <div className="relative group flex items-center justify-center h-full min-h-[48px] px-1">
                         {(() => {
                           const color = getColorForAsignatura(horario.id_asignatura)
+                          const docenteLabel = horario.docentes_asignados || 'Sin asignar'
                           return (
                             <div
-                              className={`w-full ${color.bg} ${color.text} px-2 py-1.5 text-xs font-semibold truncate border ${color.border} ${
+                              className={`w-full ${color.bg} ${color.text} px-2 py-1 text-xs border ${color.border} ${
                                 esFin ? 'rounded-md' : 'rounded-t-md'
                               }`}
                             >
-                              {horario.asignatura_codigo}{horario.bloques > 1 ? ` x${horario.bloques}` : ''}
+                              <p className="font-semibold truncate">{horario.asignatura_codigo}{horario.bloques > 1 ? ` x${horario.bloques}` : ''}</p>
+                              <p className="text-[10px] opacity-80 truncate">{docenteLabel}</p>
                             </div>
                           )
                         })()}
@@ -160,7 +162,7 @@ function Calendario({ horarios, onEliminar, onDrop, dragOverCell, onDropWrapper 
                           <span className="material-symbols-outlined text-[14px] leading-none">delete</span>
                         </button>
                         <div className="hidden group-hover:block absolute z-30 bg-surface-container-high border rounded px-2 py-1 text-xs whitespace-nowrap left-1/2 -translate-x-1/2 mt-14 shadow-lg">
-                          {horario.asignatura_nombre} ({horario.bloques} bloque{horario.bloques > 1 ? 's' : ''})
+                          {horario.asignatura_nombre} ({horario.bloques} bloque{horario.bloques > 1 ? 's' : ''}) - {horario.docentes_asignados || 'Sin asignar'}
                         </div>
                       </div>
                     ) : horario ? (

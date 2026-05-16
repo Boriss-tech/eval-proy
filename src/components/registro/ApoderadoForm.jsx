@@ -30,13 +30,77 @@ export default function ApoderadoForm({ onSuccess, onCancel, embedded = false })
   const [success, setSuccess] = useState('')
 
   const handleChange = (event) => {
-    const { name, value } = event.target
+    const { name, value, type, checked } = event.target
+
+    if (name === 'rut') {
+      setFormData((prev) => ({ ...prev, rut: formatRut(value) }))
+      setRutError(false)
+      return
+    }
+
+    if (type === 'checkbox') {
+      setFormData((prev) => ({ ...prev, [name]: checked }))
+      return
+    }
+
     setFormData((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleBlurRut = (event) => {
+    const { value } = event.target
+    if (value && !validateRut(value)) {
+      setRutError(true)
+    }
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    console.log('Formulario Apoderado enviado:', { ...formData, viveConAlumno, direccion, poseeDiscapacidad, discapacidad })
+    setError('')
+    setSuccess('')
+
+    if (!validateRut(formData.rut)) {
+      setRutError(true)
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const payload = {
+        ...formData,
+        prioridadEmergencia: formData.esContactoEmergencia
+          ? Number(formData.prioridadEmergencia || 1)
+          : null,
+      }
+
+      const response = await createApoderado(payload)
+      setSuccess('Apoderado registrado correctamente.')
+      setFormData({
+        nombre: '',
+        apellidoPaterno: '',
+        apellidoMaterno: '',
+        parentesco: '',
+        rut: '',
+        genero: '',
+        fechaNacimiento: '',
+        nacionalidad: '',
+        telefono: '',
+        correo: '',
+        esApoderado: true,
+        esApoderadoPrincipal: false,
+        esContactoEmergencia: false,
+        prioridadEmergencia: '',
+        viveConAlumno: false,
+        oficio: '',
+        nivelEstudios: '',
+        observaciones: '',
+      })
+
+      if (onSuccess) onSuccess(response)
+    } catch (submitError) {
+      setError(submitError.message)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -76,7 +140,8 @@ export default function ApoderadoForm({ onSuccess, onCancel, embedded = false })
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Rut</label>
-              <input name="rut" value={formData.rut} onChange={handleChange} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant" placeholder="Rut" type="text" />
+              <input name="rut" value={formData.rut} onChange={handleChange} onBlur={handleBlurRut} className={`w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 ${rutError ? 'ring-2 ring-red-500 border-red-500' : ''}`} placeholder="Ej: 12.345.678-9" type="text" maxLength={12} required />
+              {rutError && <p className="text-red-500 text-xs font-medium px-1">RUT invalido. Por favor, verifique.</p>}
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Genero</label>
@@ -136,15 +201,7 @@ export default function ApoderadoForm({ onSuccess, onCancel, embedded = false })
           {formData.esContactoEmergencia && (
             <div className="space-y-2 max-w-xs">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Prioridad de emergencia</label>
-              <input
-                name="prioridadEmergencia"
-                value={formData.prioridadEmergencia}
-                onChange={handleChange}
-                min="1"
-                type="number"
-                className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3"
-                required
-              />
+              <input name="prioridadEmergencia" value={formData.prioridadEmergencia} onChange={handleChange} min="1" type="number" className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3" required />
             </div>
           )}
 
@@ -169,18 +226,10 @@ export default function ApoderadoForm({ onSuccess, onCancel, embedded = false })
 
         <div className="flex flex-col items-center pt-10 pb-20">
           <button disabled={isSubmitting} className="group relative inline-flex items-center justify-center px-12 py-4 font-bold text-white transition-all duration-200 bg-primary font-headline rounded-xl hover:opacity-90 active:scale-95 shadow-xl shadow-primary/30 disabled:opacity-60 disabled:cursor-not-allowed" type="submit">
-            <span className="flex items-center gap-2">
-              {isSubmitting ? 'Guardando...' : 'Ingresar Apoderado'}
-              <span className="material-symbols-outlined text-xl transition-transform group-hover:translate-x-1">arrow_forward</span>
-            </span>
+            <span className="flex items-center gap-2">{isSubmitting ? 'Guardando...' : 'Ingresar Apoderado'}</span>
           </button>
-          <p className="mt-4 text-sm text-on-surface-variant font-medium">Verifique que todos los datos sean correctos antes de proceder.</p>
           {embedded && onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="mt-4 px-5 py-2.5 rounded-xl border border-outline-variant/40 text-on-background hover:bg-surface-container-low"
-            >
+            <button type="button" onClick={onCancel} className="mt-4 px-5 py-2.5 rounded-xl border border-outline-variant/40 text-on-background hover:bg-surface-container-low">
               Cancelar
             </button>
           )}

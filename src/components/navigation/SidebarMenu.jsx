@@ -13,7 +13,8 @@ const menuItems = [
     subItems: [
       { to: '/registro/alumno', label: 'Estudiante', icon: 'school' },
       { to: '/registro/apoderado', label: 'Apoderado', icon: 'family_restroom' },
-      { to: '/registro/docente', label: 'Docente', icon: 'badge' }
+      { to: '/registro/docente', label: 'Docente', icon: 'badge' },
+      { to: '/registro/matriculas', label: 'Matriculas', icon: 'how_to_reg' }
     ]
   },
   {
@@ -25,15 +26,6 @@ const menuItems = [
       { to: '/academico/malla', label: 'Malla del Curso', icon: 'account_tree' }
     ]
   },
-  {
-    label: 'Gestion Academica',
-    icon: 'menu_book',
-    subItems: [
-      { to: '/academico/cursos', label: 'Cursos', icon: 'groups' },
-      { to: '/academico/asignaturas', label: 'Asignaturas', icon: 'book_2' },
-      { to: '/academico/malla', label: 'Malla del Curso', icon: 'account_tree' },
-    ]
-  },
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/calificaciones', label: 'Libro de Calificaciones', icon: 'menu_book' },
   { to: '/registro/gestion-docentes', label: 'Gestión Docentes', icon: 'manage_accounts', roles: ['ADMIN'] },
@@ -42,8 +34,8 @@ const menuItems = [
 ]
 
 export default function SidebarMenu({ onLogout }) {
-  const [registroOpen, setRegistroOpen] = useState(false)
-  const [academicoOpen, setAcademicoOpen] = useState(false)
+  const [registroOpen, setRegistroOpen] = useState(null)
+  const [academicoOpen, setAcademicoOpen] = useState(null)
   const location = useLocation()
   const { role } = useAuth()
 
@@ -53,8 +45,8 @@ export default function SidebarMenu({ onLogout }) {
   )
   const isRegistroActive = location.pathname.startsWith('/registro')
   const isAcademicoActive = location.pathname.startsWith('/academico')
-  const isRegistroOpen = registroOpen || isRegistroActive
-  const isAcademicoOpen = academicoOpen || isAcademicoActive
+  const isRegistroOpen = registroOpen == null ? isRegistroActive : registroOpen
+  const isAcademicoOpen = academicoOpen == null ? isAcademicoActive : academicoOpen
 
   return (
     <aside className="hidden md:flex h-screen w-72 left-0 sticky bg-[#efefff] dark:bg-slate-900 flex-col py-8 z-50 shrink-0">
@@ -75,8 +67,8 @@ export default function SidebarMenu({ onLogout }) {
                 <button
                   onClick={() =>
                     isRegistroMenu
-                      ? setRegistroOpen((prev) => !prev)
-                      : setAcademicoOpen((prev) => !prev)
+                      ? setRegistroOpen((prev) => !(prev == null ? isRegistroActive : prev))
+                      : setAcademicoOpen((prev) => !(prev == null ? isAcademicoActive : prev))
                   }
                   className={`w-full flex items-center justify-between px-6 py-3 transition-all duration-300 ease-in-out ${
                     isMenuActive && !isMenuOpen
@@ -151,5 +143,3 @@ export default function SidebarMenu({ onLogout }) {
     </aside>
   )
 }
-
-

@@ -8,8 +8,7 @@ ALTER TABLE curso_asignaturas ADD COLUMN IF NOT EXISTS dia_semana VARCHAR(20);
 ALTER TABLE curso_asignaturas ADD COLUMN IF NOT EXISTS hora_inicio TIME;
 ALTER TABLE curso_asignaturas ADD COLUMN IF NOT EXISTS bloques SMALLINT DEFAULT 1;
 
--- Eliminar columna antigua (si existe y no tiene datos, o migrar datos primero)
--- Como no hay datos todavía,可以直接 eliminar
+-- Eliminar columna antigua (si existe)
 ALTER TABLE curso_asignaturas DROP COLUMN IF EXISTS horas_semanales;
 
 -- Eliminar constraint antigua
