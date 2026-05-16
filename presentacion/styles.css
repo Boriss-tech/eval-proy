@@ -154,6 +154,13 @@ li + li {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
 .card {
   background: var(--surface-soft);
   border: 1px solid var(--border);
@@ -329,6 +336,90 @@ tbody tr:nth-child(even) {
   box-shadow: inset 0 0 0 3px #e1f4ec;
 }
 
+.pipeline {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.stage {
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #ffffff 0, #edf7f2 100%);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  font-weight: 700;
+  color: #18413a;
+}
+
+.arrow {
+  text-align: center;
+  color: var(--primary-strong);
+  font-weight: 700;
+}
+
+.deployment-shot {
+  margin: 16px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f8fbfa;
+}
+
+.deployment-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.deployment-shot figcaption {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  color: #284645;
+  font-size: 0.9rem;
+}
+
+.activity-diagram {
+  margin-top: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  background: #f9fcfa;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.activity-node {
+  width: min(860px, 100%);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  font-weight: 600;
+  text-align: center;
+  color: #173534;
+  box-shadow: 0 8px 20px rgba(12, 109, 89, 0.08);
+}
+
+.activity-node.start,
+.activity-node.end {
+  max-width: 280px;
+  border-radius: 999px;
+  background: #e7f8f1;
+  border-color: #9cc9ba;
+}
+
+.activity-arrow {
+  color: var(--primary-strong);
+  font-weight: 800;
+  line-height: 1;
+}
+
 .controls {
   width: min(1120px, 100% - 30px);
   margin: 8px auto 28px;
@@ -378,8 +469,17 @@ button:hover {
 
 @media (max-width: 1080px) {
   .grid.two,
-  .grid.three {
+  .grid.three,
+  .tech-grid {
     grid-template-columns: 1fr;
+  }
+
+  .pipeline {
+    grid-template-columns: 1fr;
+  }
+
+  .arrow {
+    transform: rotate(90deg);
   }
 
   .diagram {

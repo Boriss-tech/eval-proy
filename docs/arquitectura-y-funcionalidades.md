@@ -143,7 +143,7 @@ Privadas:
 - `UsuariosAdminPage`: administra usuarios, rol, estado de acceso y cambio manual de contrasena.
 - `AuditoriaPage`: consulta y muestra eventos desde backend con paginacion.
 - `AsistenciaPage`: toma de asistencia con persistencia real por curso-asignatura-fecha y guardado por asignatura abierta.
-- `CalificacionesPage`: vista avanzada con estado local/mock (persistencia pendiente).
+- `CalificacionesPage`: gestion de notas con persistencia real por curso/asignatura/alumno y exportacion PDF.
 
 ---
 
@@ -278,6 +278,7 @@ Tablas de dominio funcional:
 - Asistencia: carga de asignaturas por curso y fecha usando dia_semana de la malla horaria.
 - Asistencia: carga de alumnos activos por curso y lectura de estado existente por fecha.
 - Asistencia: guardado por lote con upsert en `asistencias` por `(id_matricula_alumno, id_curso_asignatura, fecha_asistencia)`.
+- Calificaciones: listado por curso y asignatura con guardado por lote en backend y persistencia en tabla `calificaciones`.
 - Matriculas: gestion de alta y cierre manual con regla de una sola matricula ACTIVA por alumno.
 - Administracion de usuarios: un solo rol por usuario, cambio manual de contrasena y activacion/desactivacion de acceso.
 - Registro docente: al crear docente con correo se crea cuenta de usuario activa con rol `DOCENTE` y contrasena temporal `Docente1234`.
@@ -285,8 +286,7 @@ Tablas de dominio funcional:
 
 ### Funcionalidad parcial (vista avanzada, logica local)
 
-- Calificaciones: UI y manejo local listos, API de guardado pendiente.
-- Calificaciones: UI y calculo local listos, API de guardado pendiente.
+- Sin elementos pendientes en este bloque para Calificaciones (persistencia ya implementada).
 
 ---
 

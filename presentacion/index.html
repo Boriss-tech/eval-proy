@@ -21,150 +21,226 @@
         <h1>Arquitectura de la app y despliegue en la nube</h1>
       </div>
       <div class="topbar-actions">
-        <span id="slideCounter">01 / 11</span>
+        <span id="slideCounter">01 / 18</span>
       </div>
     </header>
 
     <main id="deck" class="deck" aria-live="polite">
       <section class="slide active" data-title="Portada">
         <p class="chip">Bienvenida</p>
-        <h2>Aplicacion web con autenticacion MFA, panel privado y auditoria</h2>
+        <h2>Sistema de gestion academica con MFA, matriculas, asistencia y administracion de usuarios</h2>
         <p>
-          Esta presentacion resume la arquitectura del proyecto, el flujo principal del sistema y el
-          proceso para desplegarlo en Cloudflare, Render y Neon.
+          Esta presentacion resume la arquitectura actualizada del proyecto, sus modulos funcionales,
+          tecnologias clave y despliegue productivo en Cloudflare + Render + Neon.
         </p>
         <div class="grid two">
           <article class="card">
-            <h3>Que resuelve</h3>
+            <h3>Valor del sistema</h3>
             <ul>
-              <li>Centraliza registro de informacion y operaciones del sistema.</li>
-              <li>Protege el acceso con doble verificacion por correo.</li>
-              <li>Permite revisar eventos importantes del sistema.</li>
+              <li>Centraliza procesos de registro, gestion academica y control operativo.</li>
+              <li>Aplica seguridad por roles y MFA por correo.</li>
+              <li>Trazabilidad completa mediante auditoria y configuracion runtime.</li>
             </ul>
           </article>
           <article class="card">
-            <h3>Que veremos hoy</h3>
+            <h3>Contenido de la sesion</h3>
             <ul>
-              <li>Recorrido de uso de principio a fin.</li>
-              <li>Mapa de componentes y conexiones en la nube.</li>
-              <li>Pasos concretos para dejarlo funcionando online.</li>
+              <li>Stack tecnologico y arquitectura por capas.</li>
+              <li>Modulos nuevos implementados y flujos actualizados.</li>
+              <li>Pipeline de despliegue y checklist de salida a produccion.</li>
             </ul>
           </article>
         </div>
       </section>
 
-      <section class="slide" data-title="Alcance Tecnico">
-        <p class="chip">Vision general</p>
-        <h2>Que cubre la arquitectura de esta app</h2>
-        <div class="grid three">
-          <article class="metric">
-            <h3>Frontend</h3>
-            <p>Interfaz React con rutas protegidas y flujo de MFA.</p>
-          </article>
-          <article class="metric">
-            <h3>Backend</h3>
-            <p>API Express para login, validacion MFA y auditoria.</p>
-          </article>
-          <article class="metric">
-            <h3>Datos y correo</h3>
-            <p>PostgreSQL para persistencia y SMTP para envio de PIN.</p>
-          </article>
-        </div>
-        <div class="callout">
-          Objetivo central: separar responsabilidades por capas para facilitar mantenimiento, seguridad
-          y despliegue.
+      <section class="slide" data-title="Tecnologias">
+        <p class="chip">Stack</p>
+        <h2>Tecnologias utilizadas en la solucion</h2>
+        <div class="tech-grid">
+          <article class="metric"><h3>Frontend</h3><p>React, Vite, React Router, Context API</p></article>
+          <article class="metric"><h3>Backend</h3><p>Node.js, Express, arquitectura Routes/Controllers/Services</p></article>
+          <article class="metric"><h3>Datos</h3><p>PostgreSQL con esquema inicial + migraciones incrementales</p></article>
+          <article class="metric"><h3>Seguridad</h3><p>Login por correo, MFA email, roles y `x-admin-key`</p></article>
+          <article class="metric"><h3>Cloud</h3><p>Cloudflare Pages (web), Render (API), Neon (DB)</p></article>
+          <article class="metric"><h3>Integraciones</h3><p>SMTP para envio de PIN MFA y health checks operativos</p></article>
         </div>
       </section>
 
       <section class="slide" data-title="Recorrido Usuario">
         <p class="chip">Flujo funcional</p>
-        <h2>Que pasa desde el login hasta el uso del panel</h2>
+        <h2>Que pasa desde login hasta la operacion diaria</h2>
         <ol class="steps">
-          <li><strong>Paso 1:</strong> usuario ingresa con correo y contrasena.</li>
-          <li><strong>Paso 2:</strong> recibe un PIN en su correo para confirmar identidad.</li>
-          <li><strong>Paso 3:</strong> entra al panel principal (dashboard).</li>
-          <li><strong>Paso 4:</strong> accede a modulos de registro y gestion.</li>
-          <li><strong>Paso 5:</strong> puede revisar auditoria si hubo errores o intentos fallidos.</li>
+          <li><strong>Paso 1:</strong> usuario ingresa correo y contrasena.</li>
+          <li><strong>Paso 2:</strong> si MFA esta activo, recibe PIN por correo.</li>
+          <li><strong>Paso 3:</strong> accede al dashboard y menu segun rol.</li>
+          <li><strong>Paso 4:</strong> administra registros (alumno, apoderado, docente).</li>
+          <li><strong>Paso 5:</strong> configura gestion academica (cursos, asignaturas, malla).</li>
+          <li><strong>Paso 6:</strong> crea matriculas activas y registra asistencia diaria.</li>
+          <li><strong>Paso 7:</strong> revisa auditoria y configuracion global del sistema.</li>
         </ol>
       </section>
 
-      <section class="slide" data-title="Modulos App">
-        <p class="chip">Pantallas principales</p>
-        <h2>Modulos explicados en lenguaje simple</h2>
-        <div class="grid three">
-          <article class="card">
-            <h3>Dashboard</h3>
-            <p>Vista de inicio para orientarse rapido dentro de la plataforma.</p>
-          </article>
-          <article class="card">
-            <h3>Registro</h3>
-            <p>Formularios para alta y gestion de registros del sistema.</p>
-          </article>
-          <article class="card">
-            <h3>Auditoria</h3>
-            <p>Bitacora de eventos para saber que paso, cuando y quien lo hizo.</p>
-          </article>
+      <section class="slide" data-title="Flujo UML Admin">
+        <p class="chip">UML Actividad</p>
+        <h2>Flujo UML - Administrador</h2>
+        <div class="activity-diagram">
+          <div class="activity-node start">Inicio</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Login (correo + contrasena)</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Validacion MFA por correo</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Dashboard</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Gestion Academica (cursos, asignaturas, malla)</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Gestion de Matriculas</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Administracion de Usuarios (rol, contrasena, estado)</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Auditoria y Configuracion Global</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node end">Fin</div>
         </div>
-        <pre class="code"><code>/login
-/mfa
-/dashboard
-/registro/alumno
-/registro/apoderado
-/auditoria</code></pre>
+        <div class="callout">
+          El administrador opera toda la plataforma: estructura academica, accesos, seguridad y monitoreo.
+        </div>
       </section>
 
-      <section class="slide" data-title="Seguridad MFA">
-        <p class="chip">Proteccion de cuentas</p>
-        <h2>Por que usamos doble factor (MFA) en el sistema</h2>
+      <section class="slide" data-title="Flujo UML Docente">
+        <p class="chip">UML Actividad</p>
+        <h2>Flujo UML - Docente</h2>
+        <div class="activity-diagram">
+          <div class="activity-node start">Inicio</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Login (correo + contrasena)</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Validacion MFA por correo</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Dashboard</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Ver cursos y asignaturas asignadas</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Seleccionar fecha y asignatura del dia</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Registrar asistencia por alumno</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Guardar asistencia</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node">Registrar calificaciones de sus asignaturas</div>
+          <div class="activity-arrow">↓</div>
+          <div class="activity-node end">Fin</div>
+        </div>
+        <div class="callout">
+          El docente tiene acceso operativo limitado: toma de asistencia, registro de calificaciones
+          y visualizacion de su carga asignada.
+          No accede a Gestion Academica ni Administracion de Usuarios.
+        </div>
+      </section>
+
+      <section class="slide" data-title="Modulos App">
+        <p class="chip">Capacidades</p>
+        <h2>Modulos principales actualmente implementados</h2>
+        <div class="grid three">
+          <article class="card"><h3>Registro</h3><p>Alumnos, apoderados y docentes con alta persistente.</p></article>
+          <article class="card"><h3>Gestion Academica</h3><p>Cursos, asignaturas y malla semanal por bloques de 45 min.</p></article>
+          <article class="card"><h3>Matriculas</h3><p>Alta/cierre manual con regla: una sola ACTIVA por alumno.</p></article>
+          <article class="card"><h3>Asistencia</h3><p>Persistencia por curso-asignatura-fecha y guardado por lote.</p></article>
+          <article class="card"><h3>Calificaciones</h3><p>Registro y guardado persistente por asignatura/alumno con exportacion PDF.</p></article>
+          <article class="card"><h3>Admin Usuarios</h3><p>Rol unico, cambio de contrasena y activar/desactivar acceso.</p></article>
+          <article class="card"><h3>Auditoria y Config</h3><p>Trazabilidad de eventos + configuracion runtime en caliente.</p></article>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Gestion Academica">
+        <p class="chip">Nucleo academico</p>
+        <h2>Cursos, asignaturas y malla semanal inteligente</h2>
         <div class="grid two">
           <article class="card">
-            <h3>Beneficios tecnicos</h3>
+            <h3>Funciones</h3>
             <ul>
-              <li>Reduce acceso no autorizado a datos sensibles.</li>
-              <li>Protege cuentas incluso si alguien conoce la contrasena.</li>
-              <li>Disminuye riesgo de suplantacion de identidad.</li>
+              <li>CRUD de cursos y asignaturas.</li>
+              <li>Malla por bloques de 45 minutos.</li>
+              <li>Asignacion drag & drop sin modal de alta.</li>
+              <li>Prevencion de conflictos de horario.</li>
             </ul>
           </article>
           <article class="card">
-            <h3>Como lo vive el usuario</h3>
+            <h3>Gestion de docentes</h3>
             <ul>
-              <li>Proceso corto: correo + PIN de 6 digitos.</li>
-              <li>No necesita apps extra, solo correo.</li>
-              <li>Tiempo de expiracion para mayor seguridad.</li>
+              <li>Asignacion por curso+asignatura (no por bloque).</li>
+              <li>Deduplicacion de opciones en selector.</li>
+              <li>Docente visible en celdas de malla.</li>
             </ul>
           </article>
         </div>
       </section>
 
-      <section class="slide" data-title="Auditoria Sistema">
-        <p class="chip">Transparencia</p>
-        <h2>Que aporta la auditoria en el sistema</h2>
+      <section class="slide" data-title="Matriculas, Asistencia y Calificaciones">
+        <p class="chip">Operacion diaria</p>
+        <h2>Reglas clave de matriculas, asistencia y calificaciones</h2>
         <div class="grid three">
-          <article class="metric">
-            <h3>Seguimiento</h3>
-            <p>Permite revisar intentos de acceso y acciones relevantes.</p>
+          <article class="card">
+            <h3>Matriculas</h3>
+            <ul>
+              <li>Regla fuerte: una sola matricula `ACTIVA` por alumno.</li>
+              <li>Cierre manual con estados: `RETIRADO`, `TRASLADADO`, `FINALIZADA`.</li>
+              <li>Bloqueo de segunda activa para evitar inconsistencias.</li>
+            </ul>
           </article>
-          <article class="metric">
-            <h3>Apoyo en incidentes</h3>
-            <p>Si algo falla, se puede rastrear rapido causa y momento.</p>
+          <article class="card">
+            <h3>Asistencia</h3>
+            <ul>
+              <li>Modelo: alumno + curso_asignatura + fecha.</li>
+              <li>Upsert en lote por asignatura abierta.</li>
+              <li>Solo alumnos con matricula activa aparecen en toma.</li>
+            </ul>
           </article>
-          <article class="metric">
-            <h3>Control operativo</h3>
-            <p>Permite validar el comportamiento del flujo de seguridad.</p>
+          <article class="card">
+            <h3>Calificaciones</h3>
+            <ul>
+              <li>Registro de notas por alumno y asignatura.</li>
+              <li>Guardado por lote en backend con persistencia real.</li>
+              <li>Exportacion de boletin PDF con datos cargados.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Administracion Usuarios">
+        <p class="chip">Control de acceso</p>
+        <h2>Administracion de cuentas del sistema</h2>
+        <div class="grid two">
+          <article class="card">
+            <h3>Acciones admin</h3>
+            <ul>
+              <li>Cambiar rol de usuario (rol unico).</li>
+              <li>Cambiar contrasena manualmente.</li>
+              <li>Activar y desactivar acceso.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Docentes y credenciales</h3>
+            <ul>
+              <li>Alta docente con correo crea cuenta automaticamente.</li>
+              <li>Rol inicial: `DOCENTE`.</li>
+              <li>Contrasena temporal inicial: `Docente1234`.</li>
+              <li>Sincronizacion de docentes historicos desde admin.</li>
+            </ul>
           </article>
         </div>
       </section>
 
       <section class="slide" data-title="Arquitectura General">
         <p class="chip">Vista 360</p>
-        <h2>Mapa simple de como se conecta todo en la nube</h2>
+        <h2>Arquitectura productiva y dependencias principales</h2>
         <div class="diagram">
           <div class="node user">Usuario final</div>
-          <div class="node web">Cloudflare Pages<br /><small>sitio web de la app</small></div>
-          <div class="node api">Render<br /><small>motor que procesa reglas</small></div>
-          <div class="node db">Neon PostgreSQL<br /><small>base de datos principal</small></div>
-          <div class="node mail">Servicio de correo<br /><small>envio de PIN MFA</small></div>
-          <svg viewBox="0 0 1000 430" role="img" aria-label="flujo principal">
+          <div class="node web">Cloudflare Pages<br /><small>Frontend React/Vite</small></div>
+          <div class="node api">Render API<br /><small>Express + reglas negocio</small></div>
+          <div class="node db">Neon PostgreSQL<br /><small>usuarios, matriculas, asistencia</small></div>
+          <div class="node mail">SMTP Provider<br /><small>PIN MFA por correo</small></div>
+          <svg viewBox="0 0 1000 430" role="img" aria-label="arquitectura cloud">
             <defs>
               <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
                 <path d="M0,0 L0,6 L9,3 z"></path>
@@ -176,10 +252,78 @@
             <line x1="820" y1="215" x2="620" y2="330" />
           </svg>
         </div>
-        <div class="callout">
-          Lectura rapida del diagrama: usuario abre la web en Cloudflare, la web conversa con Render,
-          Render guarda datos en Neon y usa correo para validar MFA.
+      </section>
+
+      <section class="slide" data-title="Diagrama de Despliegue">
+        <p class="chip">Pipeline cloud</p>
+        <h2>Diagrama de despliegue y flujo de configuracion</h2>
+        <div class="pipeline">
+          <div class="stage">Repositorio Git</div>
+          <div class="arrow">→</div>
+          <div class="stage">Render Build/API</div>
+          <div class="arrow">→</div>
+          <div class="stage">Neon PostgreSQL</div>
+          <div class="arrow">→</div>
+          <div class="stage">Cloudflare Pages</div>
         </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Componente</th><th>Responsabilidad</th><th>Variables clave</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cloudflare Pages</td><td>Publicar frontend y servir SPA</td><td>`VITE_API_URL`</td></tr>
+              <tr><td>Render</td><td>Ejecutar API Node/Express</td><td>`DATABASE_URL`, `SMTP_*`, `ADMIN_API_KEY`, `CORS_ORIGIN`</td></tr>
+              <tr><td>Neon PostgreSQL</td><td>Persistencia y configuracion runtime</td><td>Cadena de conexion segura</td></tr>
+              <tr><td>SMTP</td><td>Envio PIN MFA</td><td>`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Deploy Cloudflare">
+        <p class="chip">Evidencia frontend</p>
+        <h2>Despliegue en Cloudflare Pages / workers.dev</h2>
+        <figure class="deployment-shot">
+          <img
+            src="./assets/cloudflare-deploy.png"
+            alt="Panel de Cloudflare mostrando el despliegue del frontend eval-proy"
+          />
+          <figcaption>
+            Se observa el sitio publicado en Cloudflare con dominio `eval-proy.fraesri.workers.dev` y
+            deployment activo del frontend.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="slide" data-title="Deploy Render">
+        <p class="chip">Evidencia backend</p>
+        <h2>Despliegue en Render del servicio API</h2>
+        <figure class="deployment-shot">
+          <img
+            src="./assets/render-deploy.png"
+            alt="Panel de Render mostrando el despliegue activo del servicio eval-proy"
+          />
+          <figcaption>
+            Se muestra el web service `eval-proy` en Render con eventos de deploy `live` y auto-deploy
+            desde el repositorio principal.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="slide" data-title="Deploy Neon">
+        <p class="chip">Evidencia base de datos</p>
+        <h2>Despliegue y provisionamiento en Neon PostgreSQL</h2>
+        <figure class="deployment-shot">
+          <img
+            src="./assets/neon-deploy.png"
+            alt="Panel de Neon mostrando la base de datos de produccion para eval-proy"
+          />
+          <figcaption>
+            Se evidencia la instancia de Neon PostgreSQL utilizada como base de datos del entorno de
+            produccion, conectada al backend en Render.
+          </figcaption>
+        </figure>
       </section>
 
       <section class="slide" data-title="Montaje Local">
@@ -187,80 +331,76 @@
         <h2>Como montarlo en local para pruebas y desarrollo</h2>
         <div class="grid two">
           <article class="card">
-            <h3>Lo minimo que necesitas</h3>
+            <h3>Pre requisitos</h3>
             <ul>
-              <li>Node.js actualizado.</li>
-              <li>PostgreSQL instalado localmente.</li>
-              <li>Archivo `.env` con datos de conexion y correo.</li>
+              <li>Node.js 20.19+ o 22.12+.</li>
+              <li>PostgreSQL local operativo.</li>
+              <li>Archivo `.env` completo (DB + SMTP + admin key).</li>
             </ul>
           </article>
           <article class="card">
             <h3>Comandos base</h3>
             <pre class="code"><code>npm install
+psql -d "eval-proy" -f db/postgres/init_eval_proy.sql
 npm run api
 npm run dev</code></pre>
           </article>
-        </div>
-        <div class="callout">
-          URLs de desarrollo: frontend en `http://localhost:5173` y API en `http://localhost:4000`.
         </div>
       </section>
 
       <section class="slide" data-title="Deploy">
         <p class="chip">Publicacion cloud</p>
-        <h2>Como montarla en la nube paso a paso</h2>
-        <div class="grid two">
-          <article class="card">
-            <h3>Parte 1: preparar servicios</h3>
-            <ul>
-              <li>Crear base en Neon y copiar su cadena de conexion.</li>
-              <li>Crear servicio web en Render conectado al repo.</li>
-              <li>Subir frontend a Cloudflare Pages.</li>
-            </ul>
-          </article>
-          <article class="card">
-            <h3>Parte 2: enlazar entre si</h3>
-            <ul>
-              <li>Render: configurar `DATABASE_URL`, `SMTP_*`, `CORS_ORIGIN`.</li>
-              <li>Cloudflare: configurar `VITE_API_URL` apuntando a Render.</li>
-              <li>Publicar y validar login, MFA y auditoria.</li>
-            </ul>
-          </article>
-        </div>
+        <h2>Secuencia recomendada para desplegar en produccion</h2>
+        <ol class="steps">
+          <li><strong>1.</strong> Crear BD en Neon y cargar esquema/migraciones.</li>
+          <li><strong>2.</strong> Configurar API en Render con variables y `ADMIN_API_KEY`.</li>
+          <li><strong>3.</strong> Validar `GET /api/health` y `GET /api/health/mail`.</li>
+          <li><strong>4.</strong> Publicar frontend en Cloudflare Pages.</li>
+          <li><strong>5.</strong> Configurar `VITE_API_URL` del frontend apuntando a Render.</li>
+          <li><strong>6.</strong> Ejecutar prueba e2e: login, MFA, usuarios, matriculas y asistencia.</li>
+        </ol>
       </section>
 
       <section class="slide" data-title="Guia Variables">
         <p class="chip">Configuracion minima</p>
-        <h2>Variables clave explicadas sin tecnicismos</h2>
+        <h2>Variables clave para operacion estable</h2>
         <ol class="steps">
-          <li>
-            <strong>`VITE_API_URL`:</strong> direccion de la API que usara la web.
-          </li>
-          <li>
-            <strong>`DATABASE_URL`:</strong> enlace de la base de datos Neon.
-          </li>
-          <li>
-            <strong>`SMTP_*`:</strong> datos del correo que enviara los PIN MFA.
-          </li>
-          <li>
-            <strong>`MAIL_FROM`:</strong> remitente visible para el usuario.
-          </li>
-          <li>
-            <strong>`CORS_ORIGIN`:</strong> dominio del frontend autorizado para llamar la API.
-          </li>
+          <li><strong>`VITE_API_URL`:</strong> URL de API consumida por frontend.</li>
+          <li><strong>`DATABASE_URL`:</strong> conexion de PostgreSQL (Neon/local).</li>
+          <li><strong>`SMTP_*` + `MAIL_FROM`:</strong> envio de PIN MFA por correo.</li>
+          <li><strong>`ADMIN_API_KEY`:</strong> llave para `/api/admin/*` via `x-admin-key`.</li>
+          <li><strong>`MFA_EXPIRES_MINUTES`:</strong> expiracion operativa del PIN.</li>
+          <li><strong>`ENABLE_PIN_PREVIEW`:</strong> solo para debugging local.</li>
         </ol>
       </section>
 
-      <section class="slide" data-title="Checklist">
+      <section class="slide" data-title="Resumen Final">
         <p class="chip">Cierre</p>
-        <h2>Checklist final para dejar la app funcionando online</h2>
-        <ol class="steps">
-          <li><strong>1.</strong> Frontend publicado y cargando sin errores.</li>
-          <li><strong>2.</strong> API en Render respondiendo health check.</li>
-          <li><strong>3.</strong> Base Neon conectada y con tablas iniciales.</li>
-          <li><strong>4.</strong> Correo MFA enviando PIN correctamente.</li>
-          <li><strong>5.</strong> Login + MFA + Dashboard funcionando.</li>
-        </ol>
+        <h2>Resumen final de la presentacion</h2>
+        <div class="grid two">
+          <article class="card">
+            <h3>Lo construido</h3>
+            <ul>
+              <li>Plataforma con autenticacion MFA, control por roles y auditoria.</li>
+              <li>Gestion academica completa: cursos, asignaturas y malla por bloques.</li>
+              <li>Matriculas con regla de una activa por alumno y asistencia persistente.</li>
+              <li>Administracion de usuarios con cambio de rol, contrasena y estado.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Arquitectura y despliegue</h3>
+            <ul>
+              <li>Frontend desplegado en Cloudflare.</li>
+              <li>Backend API desplegado en Render.</li>
+              <li>Base de datos PostgreSQL desplegada en Neon.</li>
+              <li>Integracion SMTP para envio de PIN MFA por correo.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="callout">
+          Resultado: una solucion operativa, escalable y trazable, con calificaciones persistentes ya
+          implementadas y lista para continuar con mejoras de observabilidad y dominio productivo final.
+        </div>
       </section>
     </main>
 
@@ -270,6 +410,6 @@ npm run dev</code></pre>
       <button id="nextBtn" type="button" aria-label="Siguiente">Siguiente</button>
     </footer>
 
-    <script src="./app.js" type="module"></script>
+    <script src="./app.js"></script>
   </body>
 </html>
