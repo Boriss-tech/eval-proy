@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { createApoderado } from '../../features/apoderados/apoderados-api'
+import { formatRut, validateRut } from '../../utils/rutValidator'
 
 export default function ApoderadoForm({ onSuccess, onCancel, embedded = false }) {
+  const [rutError, setRutError] = useState(false)
   const [formData, setFormData] = useState({
     nombre: '',
     apellidoPaterno: '',
@@ -28,58 +30,13 @@ export default function ApoderadoForm({ onSuccess, onCancel, embedded = false })
   const [success, setSuccess] = useState('')
 
   const handleChange = (event) => {
-    const { name, value, type, checked } = event.target
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }))
+    const { name, value } = event.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setError('')
-    setSuccess('')
-    setIsSubmitting(true)
-
-    try {
-      const payload = {
-        ...formData,
-        prioridadEmergencia: formData.esContactoEmergencia
-          ? Number(formData.prioridadEmergencia || 0)
-          : null,
-      }
-
-      const response = await createApoderado(payload)
-      setSuccess('Apoderado registrado correctamente.')
-      setFormData({
-        nombre: '',
-        apellidoPaterno: '',
-        apellidoMaterno: '',
-        parentesco: '',
-        rut: '',
-        genero: '',
-        fechaNacimiento: '',
-        nacionalidad: '',
-        telefono: '',
-        correo: '',
-        esApoderado: true,
-        esApoderadoPrincipal: false,
-        esContactoEmergencia: false,
-        prioridadEmergencia: '',
-        viveConAlumno: false,
-        oficio: '',
-        nivelEstudios: '',
-        observaciones: '',
-      })
-
-      if (onSuccess) {
-        onSuccess(response)
-      }
-    } catch (submitError) {
-      setError(submitError.message)
-    } finally {
-      setIsSubmitting(false)
-    }
+    console.log('Formulario Apoderado enviado:', { ...formData, viveConAlumno, direccion, poseeDiscapacidad, discapacidad })
   }
 
   return (
@@ -119,7 +76,7 @@ export default function ApoderadoForm({ onSuccess, onCancel, embedded = false })
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Rut</label>
-              <input name="rut" value={formData.rut} onChange={handleChange} maxLength={20} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3" placeholder="Rut (ej: 12345678-9)" type="text" required />
+              <input name="rut" value={formData.rut} onChange={handleChange} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant" placeholder="Rut" type="text" />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Genero</label>

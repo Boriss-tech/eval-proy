@@ -69,9 +69,14 @@ export function AuthProvider({ children }) {
     setChallenge(null)
   }
 
+  const role = user?.role || null
+  const isAdmin = role === 'ADMIN'
+
   const value = {
     user,
     challenge,
+    role,
+    isAdmin,
     isAuthenticated: Boolean(user),
     hasMfaChallenge: Boolean(challenge),
     login,

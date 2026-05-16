@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { createAlumno } from '../../features/alumnos/alumnos-api'
+import { formatRut, validateRut } from '../../utils/rutValidator'
 
 const BLOOD_GROUP_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
 
 export default function AlumnoForm({ onSuccess, onCancel, embedded = false }) {
+
+
+  const [rutError, setRutError] = useState(false)
   const [formData, setFormData] = useState({
     nombre: '',
     apellidoPaterno: '',
@@ -34,7 +38,20 @@ export default function AlumnoForm({ onSuccess, onCancel, embedded = false }) {
 
   const handleChange = (event) => {
     const { name, value } = event.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    if (name === 'rut') {
+      const formatted = formatRut(value)
+      setFormData((prev) => ({ ...prev, rut: formatted }))
+      setRutError(false)
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }))
+    }
+  }
+
+  const handleBlurRut = (event) => {
+    const { value } = event.target
+    if (value && !validateRut(value)) {
+      setRutError(true)
+    }
   }
 
   const handleSubmit = async (event) => {
@@ -106,6 +123,11 @@ export default function AlumnoForm({ onSuccess, onCancel, embedded = false }) {
     } finally {
       setIsSubmitting(false)
     }
+    if (formData.rut && !validateRut(formData.rut)) {
+      setRutError(true)
+      return
+    }
+    console.log('Formulario Alumno enviado:', formData)
   }
 
   return (
@@ -142,6 +164,8 @@ export default function AlumnoForm({ onSuccess, onCancel, embedded = false }) {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Rut</label>
               <input name="rut" value={formData.rut} onChange={handleChange} maxLength={20} className="w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all placeholder:text-outline-variant" placeholder="Rut (ej: 12345678-9)" type="text" required />
+              <input name="rut" value={formData.rut} onChange={handleChange} onBlur={handleBlurRut} className={`w-full bg-surface-container-lowest border-outline-variant/40 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:border-primary transition-all placeholder:text-outline-variant ${rutError ? 'ring-2 ring-red-500 border-red-500 focus:ring-red-500 focus:border-red-500' : 'focus:ring-primary'}`} placeholder="Ej: 12.345.678-9" type="text" maxLength={12} />
+              {rutError && <p className="text-red-500 text-xs font-medium px-1">RUT invalido. Por favor, verifique.</p>}
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-on-surface-variant px-1">Genero</label>

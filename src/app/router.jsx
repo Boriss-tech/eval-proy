@@ -5,6 +5,8 @@ import SignUpPage from '../pages/auth/SignUpPage'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import RegistroAlumnoPage from '../pages/registro/RegistroAlumnoPage'
 import RegistroApoderadoPage from '../pages/registro/RegistroApoderadoPage'
+import RegistroDocentePage from '../pages/registro/RegistroDocentePage'
+import GestionDocentesPage from '../pages/registro/GestionDocentesPage'
 import AuditoriaPage from '../pages/auditoria/AuditoriaPage'
 import AsistenciaPage from '../pages/asistencia/AsistenciaPage'
 import CalificacionesPage from '../pages/calificaciones/CalificacionesPage'
@@ -13,7 +15,7 @@ import CursosPage from '../pages/academico/CursosPage'
 import AsignaturasPage from '../pages/academico/AsignaturasPage'
 import MallaCursoPage from '../pages/academico/MallaCursoPage'
 import PrivateLayout from '../components/layout/PrivateLayout'
-import { GuestRoute, MfaRoute, ProtectedRoute } from '../features/auth/guards'
+import { GuestRoute, MfaRoute, ProtectedRoute, AdminRoute } from '../features/auth/guards'
 import { useAuth } from '../features/auth/auth-context'
 
 export default function AppRouter() {
@@ -33,12 +35,17 @@ export default function AppRouter() {
       <Route element={<ProtectedRoute />}>
         <Route element={<PrivateLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/registro/alumno" element={<RegistroAlumnoPage />} />
-          <Route path="/registro/apoderado" element={<RegistroApoderadoPage />} />
-          <Route path="/auditoria" element={<AuditoriaPage />} />
           <Route path="/asistencia" element={<AsistenciaPage />} />
           <Route path="/calificaciones" element={<CalificacionesPage />} />
-          <Route path="/configuracion" element={<ConfiguracionPage />} />
+          
+          <Route element={<AdminRoute />}>
+            <Route path="/registro/alumno" element={<RegistroAlumnoPage />} />
+            <Route path="/registro/apoderado" element={<RegistroApoderadoPage />} />
+            <Route path="/registro/docente" element={<RegistroDocentePage />} />
+            <Route path="/registro/gestion-docentes" element={<GestionDocentesPage />} />
+            <Route path="/auditoria" element={<AuditoriaPage />} />
+            <Route path="/configuracion" element={<ConfiguracionPage />} />
+          </Route>
           <Route path="/academico/cursos" element={<CursosPage />} />
           <Route path="/academico/asignaturas" element={<AsignaturasPage />} />
           <Route path="/academico/malla" element={<MallaCursoPage />} />

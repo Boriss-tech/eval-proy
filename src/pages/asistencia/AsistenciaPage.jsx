@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useAuth } from '../../features/auth/auth-context'
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
 // --- Datos de ejemplo ---
 const cursosData = [
@@ -67,11 +70,11 @@ function EstadoBadge({ estado, onClick }) {
   )
 }
 
-function ResumenDia({ asistencia, selectedDate }) {
+function ResumenDia({ asistencia, selectedDate, cursosVisibles, asignaturasPorCurso }) {
   if (!selectedDate) return null;
 
-  const totalAlumnos = cursosData.reduce((acc, c) => acc + c.alumnos.length, 0)
-  const totalCasillas = totalAlumnos * ASIGNATURAS.length
+  const totalAlumnos = cursosVisibles.reduce((acc, c) => acc + c.alumnos.length, 0)
+  const totalCasillas = cursosVisibles.reduce((acc, c) => acc + (c.alumnos.length * asignaturasPorCurso(c.nombre).length), 0)
 
   // Obtener solo los registros del día seleccionado
   const estadosHoy = Object.entries(asistencia)
@@ -138,11 +141,45 @@ function ResumenDia({ asistencia, selectedDate }) {
 }
 
 export default function AsistenciaPage() {
+  const { user, isAdmin } = useAuth()
+  const [misAsignaciones, setMisAsignaciones] = useState([])
+  const [loadingCursos, setLoadingCursos] = useState(true)
+
   const [selectedDate, setSelectedDate] = useState('')
   const [asistencia, setAsistencia] = useState({})
   const [cursoAbierto, setCursoAbierto] = useState(null)
   const [asignaturasAbiertas, setAsignaturasAbiertas] = useState({})
   const [guardado, setGuardado] = useState(false)
+
+  useEffect(() => {
+    if (isAdmin) {
+      setLoadingCursos(false)
+      return
+    }
+    fetch(`${API_BASE_URL}/api/docentes/mis-cursos/${user.id}`)
+      .then(r => r.json())
+      .then(data => {
+        setMisAsignaciones(data)
+        setLoadingCursos(false)
+      })
+      .catch(e => {
+        console.error(e)
+        setLoadingCursos(false)
+      })
+  }, [user.id, isAdmin])
+
+  const normalize = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  const cursosFiltrados = isAdmin 
+    ? cursosData 
+    : cursosData.filter(curso => misAsignaciones.some(asig => normalize(asig.curso_nombre) === normalize(curso.nombre)))
+
+  const getAsignaturasCurso = (cursoNombre) => {
+    if (isAdmin) return ASIGNATURAS
+    return ASIGNATURAS.filter(asig => 
+      misAsignaciones.some(m => normalize(m.curso_nombre) === normalize(cursoNombre) && normalize(m.asignatura_nombre) === normalize(asig))
+    )
+  }
 
   const toggleEstado = (cursoId, asignatura, alumnoId) => {
     if (!selectedDate) return
@@ -222,9 +259,19 @@ export default function AsistenciaPage() {
               <h3 className="text-xl font-bold text-on-background mb-2">Seleccione una fecha</h3>
               <p className="text-sm text-on-surface-variant max-w-md">Para comenzar a tomar la asistencia, por favor elija un día en el calendario de arriba. La asistencia se guardará automáticamente para la fecha seleccionada.</p>
             </div>
+          ) : loadingCursos ? (
+            <div className="flex justify-center py-20">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+            </div>
+          ) : cursosFiltrados.length === 0 ? (
+            <div className="flex flex-col items-center justify-center p-16 text-center bg-surface-container-low rounded-2xl border-2 border-dashed border-outline-variant/30">
+              <span className="material-symbols-outlined text-6xl text-outline-variant/50 mb-4">lock</span>
+              <h3 className="text-xl font-bold text-on-background mb-2">Sin cursos asignados</h3>
+              <p className="text-sm text-on-surface-variant max-w-md">No tienes ningún curso o asignatura asignada en este momento. Por favor, contacta al administrador.</p>
+            </div>
           ) : (
             <div className="flex flex-col gap-4">
-              {cursosData.map(curso => {
+              {cursosFiltrados.map(curso => {
                 const estaAbierto = cursoAbierto === curso.id
 
                 return (
@@ -255,7 +302,7 @@ export default function AsistenciaPage() {
                     <div className={`grid transition-all duration-300 ease-in-out ${estaAbierto ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                       <div className="overflow-hidden">
                         <div className="border-t border-outline-variant/20 bg-surface/50">
-                          {ASIGNATURAS.map(asignatura => {
+                          {getAsignaturasCurso(curso.nombre).map(asignatura => {
                             const isAsignaturaOpen = asignaturasAbiertas[curso.id] === asignatura
 
                             return (
@@ -339,7 +386,7 @@ export default function AsistenciaPage() {
 
         {/* Panel lateral - Resumen */}
         <aside className="lg:w-72 shrink-0 flex flex-col gap-4">
-          <ResumenDia asistencia={asistencia} selectedDate={selectedDate} />
+          <ResumenDia asistencia={asistencia} selectedDate={selectedDate} cursosVisibles={cursosFiltrados} asignaturasPorCurso={getAsignaturasCurso} />
         </aside>
       </div>
     </main>

@@ -8,6 +8,7 @@ import alumnosRouter from './routes/alumnos.routes.js'
 import apoderadosRouter from './routes/apoderados.routes.js'
 import cursosRouter from './routes/cursos.routes.js'
 import asignaturasRouter from './routes/asignaturas.routes.js'
+import docentesRouter from './routes/docentes.routes.js'
 
 const app = express()
 
@@ -22,5 +23,6 @@ app.use('/api/alumnos', alumnosRouter)
 app.use('/api/apoderados', apoderadosRouter)
 app.use('/api/cursos', cursosRouter)
 app.use('/api/asignaturas', asignaturasRouter)
+app.use('/api/docentes', docentesRouter)
 
 export default app

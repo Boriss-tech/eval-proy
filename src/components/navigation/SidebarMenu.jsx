@@ -1,14 +1,28 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { useState } from 'react'
+import { useAuth } from '../../features/auth/auth-context'
 
+// roles: si está definido, solo esos roles pueden ver el ítem.
+// Si no está definido, es visible para todos los autenticados.
 const menuItems = [
   { to: '/dashboard', label: 'General', icon: 'dashboard' },
   {
     label: 'Registro',
     icon: 'app_registration',
+    roles: ['ADMIN', 'DIRECTIVO'],
     subItems: [
       { to: '/registro/alumno', label: 'Estudiante', icon: 'school' },
       { to: '/registro/apoderado', label: 'Apoderado', icon: 'family_restroom' },
+      { to: '/registro/docente', label: 'Docente', icon: 'badge' }
+    ]
+  },
+  {
+    label: 'Gestion Academica',
+    icon: 'menu_book',
+    subItems: [
+      { to: '/academico/cursos', label: 'Cursos', icon: 'groups' },
+      { to: '/academico/asignaturas', label: 'Asignaturas', icon: 'book_2' },
+      { to: '/academico/malla', label: 'Malla del Curso', icon: 'account_tree' }
     ]
   },
   {
@@ -22,14 +36,21 @@ const menuItems = [
   },
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/calificaciones', label: 'Libro de Calificaciones', icon: 'menu_book' },
-  { to: '/auditoria', label: 'Auditoria', icon: 'history' },
-  { to: '/configuracion', label: 'Configuracion', icon: 'settings' },
+  { to: '/registro/gestion-docentes', label: 'Gestión Docentes', icon: 'manage_accounts', roles: ['ADMIN'] },
+  { to: '/auditoria', label: 'Auditoria', icon: 'history', roles: ['ADMIN'] },
+  { to: '/configuracion', label: 'Configuracion', icon: 'settings', roles: ['ADMIN'] },
 ]
 
 export default function SidebarMenu({ onLogout }) {
   const [registroOpen, setRegistroOpen] = useState(false)
   const [academicoOpen, setAcademicoOpen] = useState(false)
   const location = useLocation()
+  const { role } = useAuth()
+
+  // Filtrar ítems según el rol del usuario
+  const visibleItems = menuItems.filter(item =>
+    !item.roles || item.roles.includes(role)
+  )
   const isRegistroActive = location.pathname.startsWith('/registro')
   const isAcademicoActive = location.pathname.startsWith('/academico')
   const isRegistroOpen = registroOpen || isRegistroActive
@@ -43,7 +64,7 @@ export default function SidebarMenu({ onLogout }) {
       </div>
 
       <nav className="flex-1 space-y-2">
-        {menuItems.map((item) => {
+        {visibleItems.map((item) => {
           if (item.subItems) {
             const isRegistroMenu = item.label === 'Registro'
             const isMenuOpen = isRegistroMenu ? isRegistroOpen : isAcademicoOpen
@@ -130,3 +151,5 @@ export default function SidebarMenu({ onLogout }) {
     </aside>
   )
 }
+
+
