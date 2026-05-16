@@ -8,6 +8,24 @@ import {
   saveCalificacionesLote,
 } from '../../features/calificaciones/calificaciones-api'
 
+function normalizeAsignaturaName(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
+function getPdfPrefixByAsignaturaName(nombre) {
+  const normalized = normalizeAsignaturaName(nombre)
+
+  if (['matematica', 'matematicas', 'mat'].includes(normalized)) return 'matematicas'
+  if (['ingles', 'ing', 'english', 'len', 'lenguaje'].includes(normalized)) return 'lenguaje'
+  if (['historia', 'his'].includes(normalized)) return 'historia'
+
+  return null
+}
+
 export default function CalificacionesPage() {
   const { user, isAdmin } = useAuth()
   
@@ -22,7 +40,7 @@ export default function CalificacionesPage() {
   const [loadingAsignaturasByCurso, setLoadingAsignaturasByCurso] = useState({})
   const [loadingAlumnosByAsignatura, setLoadingAlumnosByAsignatura] = useState({})
 
-  const [calificaciones, setCalificaciones] = useState({}) // key: id_curso_asignatura-id_matricula_alumno
+  const [calificaciones, setCalificaciones] = useState({}) // key: id_asignatura-id_matricula_alumno
   const [dirtyCalificaciones, setDirtyCalificaciones] = useState({}) // Set of keys modified
 
   const [guardando, setGuardando] = useState(false)
@@ -174,16 +192,10 @@ export default function CalificacionesPage() {
         form.getTextField('curso').setText(curso.nombre)
         form.getTextField('ano').setText(curso.anio_academico?.toString() || '2026')
 
-        const mapAsignatura = {
-          'Matemáticas': 'matematicas',
-          'Inglés': 'lenguaje', // The template uses lenguaje for English for some reason, keeping as is
-          'Historia': 'historia'
-        }
-
         asignaturasDelCurso.forEach(asignatura => {
           const key = `${asignatura.id_asignatura}-${matriculaId}`
           const grades = calificaciones[key] || ['', '', '', '', '']
-          const prefix = mapAsignatura[asignatura.asignatura_nombre]
+          const prefix = getPdfPrefixByAsignaturaName(asignatura.asignatura_nombre)
 
           if (prefix) {
             for (let i = 0; i < 5; i++) {
@@ -262,9 +274,9 @@ export default function CalificacionesPage() {
     let notasIngresadas = 0
     
     asignaturasByCurso[activeCourse.id].forEach(asig => {
-      const alumnos = alumnosByAsignatura[asig.id_curso_asignatura] || []
+      const alumnos = alumnosByAsignatura[asig.id_asignatura] || []
       alumnos.forEach(alumno => {
-        const key = `${asig.id_curso_asignatura}-${alumno.id_matricula_alumno}`
+        const key = `${asig.id_asignatura}-${alumno.id_matricula_alumno}`
         const grades = calificaciones[key] || ['', '', '', '', '']
         totalNotas += 5
         grades.forEach(g => {

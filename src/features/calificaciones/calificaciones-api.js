@@ -1,13 +1,20 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
+async function parseResponse(response, defaultMessage) {
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data.message || defaultMessage)
+  }
+  return data
+}
+
 export async function getCursosCalificaciones({ idUsuario, esAdmin }) {
   const query = new URLSearchParams()
   if (idUsuario) query.append('idUsuario', idUsuario)
   if (esAdmin) query.append('esAdmin', 'true')
   
   const res = await fetch(`${API_BASE_URL}/api/calificaciones/cursos?${query.toString()}`)
-  if (!res.ok) throw new Error('Error al obtener cursos')
-  return res.json()
+  return parseResponse(res, 'Error al obtener cursos')
 }
 
 export async function getAsignaturasCalificacionesCurso({ cursoId, idUsuario, esAdmin }) {
@@ -16,15 +23,13 @@ export async function getAsignaturasCalificacionesCurso({ cursoId, idUsuario, es
   if (esAdmin) query.append('esAdmin', 'true')
   
   const res = await fetch(`${API_BASE_URL}/api/calificaciones/cursos/${cursoId}/asignaturas?${query.toString()}`)
-  if (!res.ok) throw new Error('Error al obtener asignaturas')
-  return res.json()
+  return parseResponse(res, 'Error al obtener asignaturas')
 }
 
 export async function getAlumnosCalificaciones({ cursoId, asignaturaId }) {
   const query = new URLSearchParams({ cursoId, asignaturaId })
   const res = await fetch(`${API_BASE_URL}/api/calificaciones/alumnos?${query.toString()}`)
-  if (!res.ok) throw new Error('Error al obtener alumnos')
-  return res.json()
+  return parseResponse(res, 'Error al obtener alumnos')
 }
 
 export async function saveCalificacionesLote(payload) {
@@ -33,6 +38,5 @@ export async function saveCalificacionesLote(payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })
-  if (!res.ok) throw new Error('Error al guardar calificaciones')
-  return res.json()
+  return parseResponse(res, 'Error al guardar calificaciones')
 }

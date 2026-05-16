@@ -94,24 +94,50 @@ export async function listAlumnosCalificaciones({ cursoId, asignaturaId }) {
     throw makeHttpError(400, 'asignaturaId invalido.')
   }
 
-  const result = await query(`
-    SELECT
-      ma.id AS id_matricula_alumno,
-      al.id AS id_alumno,
-      trim(concat_ws(' ', p.apellido_paterno, p.apellido_materno, p.nombres)) AS alumno_nombre,
-      COALESCE(c.notas, '["", "", "", "", ""]'::jsonb) AS notas
-    FROM matriculas_alumno ma
-    JOIN alumnos al ON al.id = ma.id_alumno
-    JOIN personas p ON p.id = al.id_persona
-    LEFT JOIN calificaciones c
-      ON c.id_matricula_alumno = ma.id
-     AND c.id_asignatura = $2
-    WHERE ma.id_curso = $1
-      AND ma.estado = 'ACTIVA'
-    ORDER BY p.apellido_paterno, p.apellido_materno, p.nombres
-  `, [parsedCursoId, parsedAsignaturaId])
+  try {
+    const result = await query(
+      `
+        SELECT
+          ma.id AS id_matricula_alumno,
+          al.id AS id_alumno,
+          trim(concat_ws(' ', p.apellido_paterno, p.apellido_materno, p.nombres)) AS alumno_nombre,
+          COALESCE(c.notas, '["", "", "", "", ""]'::jsonb) AS notas
+        FROM matriculas_alumno ma
+        JOIN alumnos al ON al.id = ma.id_alumno
+        JOIN personas p ON p.id = al.id_persona
+        LEFT JOIN calificaciones c
+          ON c.id_matricula_alumno = ma.id
+         AND c.id_asignatura = $2
+        WHERE ma.id_curso = $1
+          AND ma.estado = 'ACTIVA'
+        ORDER BY p.apellido_paterno, p.apellido_materno, p.nombres
+      `,
+      [parsedCursoId, parsedAsignaturaId],
+    )
 
-  return result.rows
+    return result.rows
+  } catch (error) {
+    if (error?.code === '42P01') {
+      const fallback = await query(
+        `
+          SELECT
+            ma.id AS id_matricula_alumno,
+            al.id AS id_alumno,
+            trim(concat_ws(' ', p.apellido_paterno, p.apellido_materno, p.nombres)) AS alumno_nombre,
+            '["", "", "", "", ""]'::jsonb AS notas
+          FROM matriculas_alumno ma
+          JOIN alumnos al ON al.id = ma.id_alumno
+          JOIN personas p ON p.id = al.id_persona
+          WHERE ma.id_curso = $1
+            AND ma.estado = 'ACTIVA'
+          ORDER BY p.apellido_paterno, p.apellido_materno, p.nombres
+        `,
+        [parsedCursoId],
+      )
+      return fallback.rows
+    }
+    throw error
+  }
 }
 
 export async function saveCalificacionesLote({ asignaturaId, registros }) {
@@ -142,19 +168,32 @@ export async function saveCalificacionesLote({ asignaturaId, registros }) {
     values.push(idMatriculaAlumno, parsedAsignaturaId, JSON.stringify(notas))
   })
 
-  const result = await query(`
-    INSERT INTO calificaciones (
-      id_matricula_alumno,
-      id_asignatura,
-      notas
+  try {
+    const result = await query(
+      `
+        INSERT INTO calificaciones (
+          id_matricula_alumno,
+          id_asignatura,
+          notas
+        )
+        VALUES ${placeholders.join(', ')}
+        ON CONFLICT (id_matricula_alumno, id_asignatura)
+        DO UPDATE SET
+          notas = EXCLUDED.notas,
+          updated_at = now()
+        RETURNING id
+      `,
+      values,
     )
-    VALUES ${placeholders.join(', ')}
-    ON CONFLICT (id_matricula_alumno, id_asignatura)
-    DO UPDATE SET
-      notas = EXCLUDED.notas,
-      updated_at = now()
-    RETURNING id
-  `, values)
 
-  return { total: result.rows.length }
+    return { total: result.rows.length }
+  } catch (error) {
+    if (error?.code === '42P01') {
+      throw makeHttpError(
+        500,
+        'La tabla calificaciones no existe. Ejecuta la migracion 007_calificaciones.sql en la base de datos.',
+      )
+    }
+    throw error
+  }
 }
