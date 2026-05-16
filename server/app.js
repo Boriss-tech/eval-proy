@@ -11,6 +11,7 @@ import asignaturasRouter from './routes/asignaturas.routes.js'
 import docentesRouter from './routes/docentes.routes.js'
 import asistenciaRouter from './routes/asistencia.routes.js'
 import matriculasRouter from './routes/matriculas.routes.js'
+import calificacionesRouter from './routes/calificaciones.routes.js'
 
 const app = express()
 
@@ -28,5 +29,6 @@ app.use('/api/asignaturas', asignaturasRouter)
 app.use('/api/docentes', docentesRouter)
 app.use('/api/asistencia', asistenciaRouter)
 app.use('/api/matriculas', matriculasRouter)
+app.use('/api/calificaciones', calificacionesRouter)
 
 export default app

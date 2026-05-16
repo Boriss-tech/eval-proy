@@ -1,142 +1,178 @@
 import { useState, useEffect } from 'react'
 import { PDFDocument } from 'pdf-lib'
 import { useAuth } from '../../features/auth/auth-context'
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
-
-const cursosData = [
-  {
-    id: 1,
-    nombre: 'Primero Básico',
-    nivel: '1° Básico',
-    docente: 'Prof. Martínez',
-    alumnos: [
-      { id: 1, nombre: 'Aguilera, Camila' },
-      { id: 2, nombre: 'Bravo, Diego' },
-      { id: 3, nombre: 'Castro, Valentina' },
-      { id: 4, nombre: 'Díaz, Matías' },
-      { id: 5, nombre: 'Espinoza, Sofía' },
-    ],
-  },
-  {
-    id: 2,
-    nombre: 'Segundo Básico',
-    nivel: '2° Básico',
-    docente: 'Prof. González',
-    alumnos: [
-      { id: 6, nombre: 'Fuentes, Sebastián' },
-      { id: 7, nombre: 'García, Isabella' },
-      { id: 8, nombre: 'Herrera, Tomás' },
-      { id: 9, nombre: 'Jiménez, Renata' },
-    ],
-  },
-  {
-    id: 3,
-    nombre: 'Tercero Básico',
-    nivel: '3° Básico',
-    docente: 'Prof. López',
-    alumnos: [
-      { id: 10, nombre: 'Morales, Benjamín' },
-      { id: 11, nombre: 'Navarro, Antonia' },
-      { id: 12, nombre: 'Ortiz, Emilio' },
-    ],
-  },
-]
-
-const ASIGNATURAS = ['Matemáticas', 'Inglés', 'Historia']
-
-function inicializarCalificaciones(cursos) {
-  const state = {}
-  cursos.forEach(curso => {
-    ASIGNATURAS.forEach(asignatura => {
-      curso.alumnos.forEach(alumno => {
-        // inicia 5 strings vacios para cursos
-        state[`${curso.id}-${asignatura}-${alumno.id}`] = ['', '', '', '', '']
-      })
-    })
-  })
-  return state
-}
+import {
+  getCursosCalificaciones,
+  getAsignaturasCalificacionesCurso,
+  getAlumnosCalificaciones,
+  saveCalificacionesLote,
+} from '../../features/calificaciones/calificaciones-api'
 
 export default function CalificacionesPage() {
   const { user, isAdmin } = useAuth()
-  const [misAsignaciones, setMisAsignaciones] = useState([])
+  
+  const [cursos, setCursos] = useState([])
   const [loadingCursos, setLoadingCursos] = useState(true)
 
-  const [calificaciones, setCalificaciones] = useState(() => inicializarCalificaciones(cursosData))
   const [cursoAbierto, setCursoAbierto] = useState(null)
-  const [asignaturasAbiertas, setAsignaturasAbiertas] = useState({})
+  const [asignaturasByCurso, setAsignaturasByCurso] = useState({})
+  const [asignaturaAbiertaByCurso, setAsignaturaAbiertaByCurso] = useState({})
+  
+  const [alumnosByAsignatura, setAlumnosByAsignatura] = useState({})
+  const [loadingAsignaturasByCurso, setLoadingAsignaturasByCurso] = useState({})
+  const [loadingAlumnosByAsignatura, setLoadingAlumnosByAsignatura] = useState({})
+
+  const [calificaciones, setCalificaciones] = useState({}) // key: id_curso_asignatura-id_matricula_alumno
+  const [dirtyCalificaciones, setDirtyCalificaciones] = useState({}) // Set of keys modified
+
+  const [guardando, setGuardando] = useState(false)
   const [guardado, setGuardado] = useState(false)
-  const [alumnosSeleccionados, setAlumnosSeleccionados] = useState([])
+  const [alumnosSeleccionados, setAlumnosSeleccionados] = useState([]) // array of id_matricula_alumno
 
   useEffect(() => {
-    if (isAdmin) {
-      setLoadingCursos(false)
-      return
-    }
-    fetch(`${API_BASE_URL}/api/docentes/mis-cursos/${user.id}`)
-      .then(r => r.json())
+    let ignore = false
+    setLoadingCursos(true)
+
+    getCursosCalificaciones({ idUsuario: user?.id, esAdmin: isAdmin })
       .then(data => {
-        setMisAsignaciones(data)
-        setLoadingCursos(false)
+        if (!ignore) setCursos(data)
       })
-      .catch(e => {
-        console.error(e)
-        setLoadingCursos(false)
+      .catch(e => console.error(e))
+      .finally(() => {
+        if (!ignore) setLoadingCursos(false)
       })
-  }, [user.id, isAdmin])
 
-  const normalize = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return () => { ignore = true }
+  }, [user?.id, isAdmin])
 
-  const cursosFiltrados = isAdmin 
-    ? cursosData 
-    : cursosData.filter(curso => misAsignaciones.some(asig => normalize(asig.curso_nombre) === normalize(curso.nombre)))
+  const toggleCurso = async (cursoId) => {
+    const isOpen = cursoAbierto === cursoId
+    setCursoAbierto(isOpen ? null : cursoId)
+    
+    if (isOpen || asignaturasByCurso[cursoId]) return
 
-  const getAsignaturasCurso = (cursoNombre) => {
-    if (isAdmin) return ASIGNATURAS
-    return ASIGNATURAS.filter(asig => 
-      misAsignaciones.some(m => normalize(m.curso_nombre) === normalize(cursoNombre) && normalize(m.asignatura_nombre) === normalize(asig))
-    )
+    setLoadingAsignaturasByCurso(prev => ({ ...prev, [cursoId]: true }))
+    try {
+      const data = await getAsignaturasCalificacionesCurso({ cursoId, idUsuario: user?.id, esAdmin: isAdmin })
+      setAsignaturasByCurso(prev => ({ ...prev, [cursoId]: data }))
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setLoadingAsignaturasByCurso(prev => ({ ...prev, [cursoId]: false }))
+    }
   }
 
-  const toggleAlumnoSelection = (alumnoId) => {
+  const toggleAsignatura = async (cursoId, asignaturaId) => {
+    const currentId = asignaturaAbiertaByCurso[cursoId]
+    const isOpen = currentId === asignaturaId
+
+    setAsignaturaAbiertaByCurso(prev => ({
+      ...prev,
+      [cursoId]: isOpen ? null : asignaturaId
+    }))
+
+    if (isOpen) return
+
+    setLoadingAlumnosByAsignatura(prev => ({ ...prev, [asignaturaId]: true }))
+    try {
+      const data = await getAlumnosCalificaciones({ cursoId, asignaturaId })
+      setAlumnosByAsignatura(prev => ({ ...prev, [asignaturaId]: data }))
+
+      // Initialize calificaciones state for these students if not exists
+      setCalificaciones(prev => {
+        const next = { ...prev }
+        data.forEach(al => {
+          const key = `${asignaturaId}-${al.id_matricula_alumno}`
+          if (!next[key]) {
+            next[key] = al.notas || ['', '', '', '', '']
+          }
+        })
+        return next
+      })
+
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setLoadingAlumnosByAsignatura(prev => ({ ...prev, [asignaturaId]: false }))
+    }
+  }
+
+  const handleGradeChange = (asignaturaId, matriculaId, gradeIndex, value) => {
+    const key = `${asignaturaId}-${matriculaId}`
+    setCalificaciones(prev => {
+      const newGrades = [...(prev[key] || ['', '', '', '', ''])]
+      newGrades[gradeIndex] = value
+      return { ...prev, [key]: newGrades }
+    })
+    setDirtyCalificaciones(prev => ({ ...prev, [key]: true }))
+    setGuardado(false)
+  }
+
+  const handleGuardar = async () => {
+    const dirtyKeys = Object.keys(dirtyCalificaciones)
+    if (dirtyKeys.length === 0) return
+
+    setGuardando(true)
+    
+    // Group by asignaturaId
+    const changesByAsignatura = {}
+    dirtyKeys.forEach(key => {
+      const [asignaturaId, matriculaId] = key.split('-')
+      if (!changesByAsignatura[asignaturaId]) changesByAsignatura[asignaturaId] = []
+      changesByAsignatura[asignaturaId].push({
+        id_matricula_alumno: matriculaId,
+        notas: calificaciones[key]
+      })
+    })
+
+    try {
+      for (const [asignaturaId, registros] of Object.entries(changesByAsignatura)) {
+        await saveCalificacionesLote({ asignaturaId, registros })
+      }
+      setDirtyCalificaciones({})
+      setGuardado(true)
+      setTimeout(() => setGuardado(false), 3000)
+    } catch (error) {
+      console.error('Error saving grades', error)
+      alert('Hubo un error al guardar. Revisa la consola.')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const toggleAlumnoSelection = (matriculaId) => {
     setAlumnosSeleccionados(prev => 
-      prev.includes(alumnoId) 
-        ? prev.filter(id => id !== alumnoId)
-        : [...prev, alumnoId]
+      prev.includes(matriculaId) 
+        ? prev.filter(id => id !== matriculaId)
+        : [...prev, matriculaId]
     )
   }
 
-  const handleGuardar = () => {
-    setGuardado(true)
-    setTimeout(() => setGuardado(false), 3000)
-  }
-
-  const handleExportar = async () => {
+  const handleExportar = async (curso) => {
     try {
       const url = '/templates/notas.pdf'
       const templateBytes = await fetch(url).then(res => res.arrayBuffer())
 
-      for (const alumnoId of alumnosSeleccionados) {
-        let alumno = null
-        let curso = null
-        for (const c of cursosData) {
-          const a = c.alumnos.find(x => x.id === alumnoId)
-          if (a) {
-            alumno = a
-            curso = c
+      const asignaturasDelCurso = asignaturasByCurso[curso.id] || []
+
+      for (const matriculaId of alumnosSeleccionados) {
+        // Find alumno name from the currently loaded lists
+        let alumnoNombre = 'Alumno'
+        for (const asigId in alumnosByAsignatura) {
+          const found = alumnosByAsignatura[asigId].find(a => String(a.id_matricula_alumno) === String(matriculaId))
+          if (found) {
+            alumnoNombre = found.alumno_nombre
             break
           }
         }
-        if (!alumno) continue
 
         const pdfDoc = await PDFDocument.load(templateBytes)
         const form = pdfDoc.getForm()
 
-        form.getTextField('nombre_alumno').setText(alumno.nombre)
-        form.getTextField('nombre_profesor').setText(curso.docente)
+        form.getTextField('nombre_alumno').setText(alumnoNombre)
+        form.getTextField('nombre_profesor').setText(user?.nombre || 'Profesor')
         form.getTextField('curso').setText(curso.nombre)
-        form.getTextField('ano').setText('2026')
+        form.getTextField('ano').setText(curso.anio_academico?.toString() || '2026')
 
         const mapAsignatura = {
           'Matemáticas': 'matematicas',
@@ -144,29 +180,31 @@ export default function CalificacionesPage() {
           'Historia': 'historia'
         }
 
-        getAsignaturasCurso(curso.nombre).forEach(asignatura => {
-          const key = `${curso.id}-${asignatura}-${alumno.id}`
+        asignaturasDelCurso.forEach(asignatura => {
+          const key = `${asignatura.id_asignatura}-${matriculaId}`
           const grades = calificaciones[key] || ['', '', '', '', '']
-          const prefix = mapAsignatura[asignatura]
+          const prefix = mapAsignatura[asignatura.asignatura_nombre]
 
-          for (let i = 0; i < 5; i++) {
-            if (grades[i]) {
-              form.getTextField(`${prefix}_n${i + 1}`).setText(grades[i])
+          if (prefix) {
+            for (let i = 0; i < 5; i++) {
+              if (grades[i]) {
+                form.getTextField(`${prefix}_n${i + 1}`).setText(grades[i].toString())
+              }
             }
-          }
-          const nf = calculateFinalGrade(grades)
-          if (nf !== '-') {
-            form.getTextField(`${prefix}_nf`).setText(nf)
+            const nf = calculateFinalGrade(grades)
+            if (nf !== '-') {
+              form.getTextField(`${prefix}_nf`).setText(nf)
+            }
           }
         })
 
-        form.flatten() // Hace que el PDF ya no sea editable
+        form.flatten()
 
         const pdfBytes = await pdfDoc.save()
         const blob = new Blob([pdfBytes], { type: 'application/pdf' })
         const link = document.createElement('a')
         link.href = URL.createObjectURL(blob)
-        link.download = `Boletin_${alumno.nombre.replace(/, /g, '_')}.pdf`
+        link.download = `Boletin_${alumnoNombre.replace(/ /g, '_')}.pdf`
         document.body.appendChild(link)
         link.click()
         document.body.removeChild(link)
@@ -175,23 +213,6 @@ export default function CalificacionesPage() {
       console.error('Error exporting PDF:', error)
       alert('Hubo un error al exportar el PDF. Revisa la consola.')
     }
-  }
-
-  const handleGradeChange = (cursoId, asignatura, alumnoId, gradeIndex, value) => {
-    const key = `${cursoId}-${asignatura}-${alumnoId}`
-    setCalificaciones(prev => {
-      const newGrades = [...prev[key]]
-      newGrades[gradeIndex] = value
-      return { ...prev, [key]: newGrades }
-    })
-    setGuardado(false)
-  }
-
-  const toggleAsignatura = (cursoId, asignatura) => {
-    setAsignaturasAbiertas(prev => ({
-      ...prev,
-      [cursoId]: prev[cursoId] === asignatura ? null : asignatura
-    }))
   }
 
   const calculateFinalGrade = (grades) => {
@@ -204,22 +225,50 @@ export default function CalificacionesPage() {
     return (sum / validGrades.length).toFixed(1)
   }
 
-  // calcular
-  const activeCourse = cursoAbierto ? cursosData.find(c => c.id === cursoAbierto) : null
-  const activeAsignatura = activeCourse ? asignaturasAbiertas[activeCourse.id] : null
+  const activeCourse = cursoAbierto ? cursos.find(c => c.id === cursoAbierto) : null
+  const activeAsignaturaId = activeCourse ? asignaturaAbiertaByCurso[activeCourse.id] : null
+  
+  let promedioGeneral = '-'
+  let notaMasAlta = '-'
+  let rendimientoBajo = '-'
 
-  // Calcular porcentaje de progreso del curso
+  if (activeAsignaturaId && alumnosByAsignatura[activeAsignaturaId]) {
+    const allValidGrades = []
+    let lowCount = 0
+
+    alumnosByAsignatura[activeAsignaturaId].forEach(alumno => {
+      const key = `${activeAsignaturaId}-${alumno.id_matricula_alumno}`
+      const grades = calificaciones[key] || ['', '', '', '', '']
+      const nf = calculateFinalGrade(grades)
+      if (nf !== '-') {
+        const num = parseFloat(nf)
+        allValidGrades.push(num)
+        if (num < 4.0) lowCount++
+      }
+    })
+
+    if (allValidGrades.length > 0) {
+      const sum = allValidGrades.reduce((a, b) => a + b, 0)
+      promedioGeneral = (sum / allValidGrades.length).toFixed(1)
+      notaMasAlta = Math.max(...allValidGrades).toFixed(1)
+    }
+    rendimientoBajo = lowCount > 0 ? `${lowCount} Est.` : '0 Est.'
+  }
+
+  // Calcular porcentaje de progreso del curso (aproximado usando alumnos cargados)
   let progresoPorcentaje = 0
-  if (activeCourse) {
+  if (activeCourse && asignaturasByCurso[activeCourse.id]) {
     let totalNotas = 0
     let notasIngresadas = 0
-    getAsignaturasCurso(activeCourse.nombre).forEach(asignatura => {
-      activeCourse.alumnos.forEach(alumno => {
-        const key = `${activeCourse.id}-${asignatura}-${alumno.id}`
+    
+    asignaturasByCurso[activeCourse.id].forEach(asig => {
+      const alumnos = alumnosByAsignatura[asig.id_curso_asignatura] || []
+      alumnos.forEach(alumno => {
+        const key = `${asig.id_curso_asignatura}-${alumno.id_matricula_alumno}`
         const grades = calificaciones[key] || ['', '', '', '', '']
         totalNotas += 5
         grades.forEach(g => {
-          if (g !== '') notasIngresadas++
+          if (g && g.toString().trim() !== '') notasIngresadas++
         })
       })
     })
@@ -236,15 +285,18 @@ export default function CalificacionesPage() {
         </div>
         <button
           onClick={handleGuardar}
+          disabled={guardando || Object.keys(dirtyCalificaciones).length === 0}
           className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 active:scale-95 shadow-lg ${guardado
             ? 'bg-[#22c55e] text-white shadow-[#22c55e]/20'
-            : 'bg-primary text-on-primary hover:scale-[1.02] shadow-primary/20'
+            : Object.keys(dirtyCalificaciones).length === 0 
+              ? 'bg-surface-variant text-on-surface-variant cursor-not-allowed'
+              : 'bg-primary text-on-primary hover:scale-[1.02] shadow-primary/20'
             }`}
         >
           <span className="material-symbols-outlined text-sm">
-            {guardado ? 'check_circle' : 'save'}
+            {guardando ? 'hourglass_empty' : guardado ? 'check_circle' : 'save'}
           </span>
-          {guardado ? 'Guardado' : 'Guardar Cambios'}
+          {guardando ? 'Guardando...' : guardado ? 'Guardado' : 'Guardar Cambios'}
         </button>
       </header>
 
@@ -264,14 +316,15 @@ export default function CalificacionesPage() {
             <div className="flex justify-center py-20 bg-surface-container-lowest rounded-2xl border border-outline-variant/25">
               <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
             </div>
-          ) : cursosFiltrados.length === 0 ? (
+          ) : cursos.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-16 text-center bg-surface-container-lowest rounded-2xl border-2 border-dashed border-outline-variant/30">
               <span className="material-symbols-outlined text-6xl text-outline-variant/50 mb-4">lock</span>
               <h3 className="text-xl font-bold text-on-background mb-2">Sin cursos asignados</h3>
-              <p className="text-sm text-on-surface-variant max-w-md">No tienes ningún curso o asignatura asignada en este momento. Por favor, contacta al administrador.</p>
+              <p className="text-sm text-on-surface-variant max-w-md">No tienes ningún curso asignado en este momento. Por favor, contacta al administrador.</p>
             </div>
-          ) : cursosFiltrados.map(curso => {
+          ) : cursos.map(curso => {
             const estaAbierto = cursoAbierto === curso.id
+            const asignaturas = asignaturasByCurso[curso.id] || []
 
             return (
               <div
@@ -280,7 +333,7 @@ export default function CalificacionesPage() {
               >
                 {/* Cabecera del curso */}
                 <button
-                  onClick={() => setCursoAbierto(estaAbierto ? null : curso.id)}
+                  onClick={() => toggleCurso(curso.id)}
                   className="w-full flex items-center justify-between px-6 py-4 hover:bg-surface-container-low transition-colors"
                 >
                   <div className="flex items-center gap-4">
@@ -289,35 +342,48 @@ export default function CalificacionesPage() {
                     </div>
                     <div className="text-left">
                       <p className="font-bold text-on-background">{curso.nombre}</p>
-                      <p className="text-xs text-on-surface-variant">{curso.docente} · {curso.alumnos.length} alumnos</p>
+                      <p className="text-xs text-on-surface-variant">{curso.nivel} · {curso.total_alumnos} alumnos matriculados</p>
                     </div>
                   </div>
-                  <span className={`material-symbols-outlined text-on-surface-variant transition-transform duration-300 ${estaAbierto ? 'rotate-180' : ''}`}>
-                    expand_more
-                  </span>
+                  {loadingAsignaturasByCurso[curso.id] ? (
+                    <div className="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+                  ) : (
+                    <span className={`material-symbols-outlined text-on-surface-variant transition-transform duration-300 ${estaAbierto ? 'rotate-180' : ''}`}>
+                      expand_more
+                    </span>
+                  )}
                 </button>
 
-                {/* Asignaturas (comboboxes) */}
+                {/* Asignaturas */}
                 <div className={`grid transition-all duration-300 ease-in-out ${estaAbierto ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                   <div className="overflow-hidden">
                     <div className="border-t border-outline-variant/20 bg-surface/50">
-                      {getAsignaturasCurso(curso.nombre).map(asignatura => {
-                        const isAsignaturaOpen = asignaturasAbiertas[curso.id] === asignatura
+                      {asignaturas.length === 0 && !loadingAsignaturasByCurso[curso.id] && (
+                        <div className="px-10 py-6 text-sm text-on-surface-variant">No hay asignaturas vinculadas.</div>
+                      )}
+                      {asignaturas.map(asignatura => {
+                        const isAsignaturaOpen = asignaturaAbiertaByCurso[curso.id] === asignatura.id_asignatura
+                        const alumnos = alumnosByAsignatura[asignatura.id_asignatura] || []
+                        const isLoadingAlumnos = loadingAlumnosByAsignatura[asignatura.id_asignatura]
 
                         return (
-                          <div key={asignatura} className="border-b border-outline-variant/10 last:border-b-0">
+                          <div key={asignatura.id_asignatura} className="border-b border-outline-variant/10 last:border-b-0">
                             {/* Cabecera de la asignatura */}
                             <button
-                              onClick={() => toggleAsignatura(curso.id, asignatura)}
+                              onClick={() => toggleAsignatura(curso.id, asignatura.id_asignatura)}
                               className="w-full flex items-center justify-between px-10 py-3 hover:bg-surface-container-low transition-colors"
                             >
                               <div className="flex items-center gap-3 text-on-background">
                                 <span className="material-symbols-outlined text-sm text-primary">book</span>
-                                <span className="font-semibold text-sm">{asignatura}</span>
+                                <span className="font-semibold text-sm">{asignatura.asignatura_nombre}</span>
                               </div>
-                              <span className={`material-symbols-outlined text-on-surface-variant text-sm transition-transform duration-300 ${isAsignaturaOpen ? 'rotate-180' : ''}`}>
-                                expand_more
-                              </span>
+                              {isLoadingAlumnos ? (
+                                <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full"></div>
+                              ) : (
+                                <span className={`material-symbols-outlined text-on-surface-variant text-sm transition-transform duration-300 ${isAsignaturaOpen ? 'rotate-180' : ''}`}>
+                                  expand_more
+                                </span>
+                              )}
                             </button>
 
                             {/* Tabla de notas para la asignatura */}
@@ -327,12 +393,12 @@ export default function CalificacionesPage() {
                                   <div className="flex items-center justify-between mb-6 gap-4">
                                     <div>
                                       <h4 className="text-lg font-bold text-on-background">{curso.nombre}</h4>
-                                      <p className="text-sm text-on-surface-variant">Asignatura: {asignatura}</p>
+                                      <p className="text-sm text-on-surface-variant">Asignatura: {asignatura.asignatura_nombre}</p>
                                     </div>
                                     <div className="flex gap-2">
                                       <button 
                                         disabled={alumnosSeleccionados.length === 0}
-                                        onClick={handleExportar}
+                                        onClick={() => handleExportar(curso)}
                                         className={`flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${alumnosSeleccionados.length === 0 ? 'bg-surface-variant/30 text-on-surface-variant/50 cursor-not-allowed' : 'text-primary bg-primary-container/20 hover:bg-primary-container/30'}`}
                                       >
                                         <span className="material-symbols-outlined text-sm">download</span>
@@ -352,8 +418,13 @@ export default function CalificacionesPage() {
                                       </tr>
                                     </thead>
                                     <tbody>
-                                      {curso.alumnos.map((alumno) => {
-                                        const key = `${curso.id}-${asignatura}-${alumno.id}`
+                                      {alumnos.length === 0 && !isLoadingAlumnos && (
+                                        <tr>
+                                          <td colSpan="7" className="text-center py-8 text-on-surface-variant">No hay alumnos matriculados en este curso.</td>
+                                        </tr>
+                                      )}
+                                      {alumnos.map((alumno) => {
+                                        const key = `${asignatura.id_asignatura}-${alumno.id_matricula_alumno}`
                                         const grades = calificaciones[key] || ['', '', '', '', '']
                                         const finalGrade = calculateFinalGrade(grades)
 
@@ -364,22 +435,22 @@ export default function CalificacionesPage() {
                                           : "bg-primary text-on-primary shadow-inner"
 
                                         return (
-                                          <tr key={alumno.id} className="group hover:bg-surface-container-low/50 transition-colors rounded-xl">
+                                          <tr key={alumno.id_matricula_alumno} className="group hover:bg-surface-container-low/50 transition-colors rounded-xl">
                                             <td className="px-4 py-3 bg-surface-container-low group-hover:bg-surface-container rounded-l-xl">
                                               <div className="flex items-center gap-3">
                                                 <button 
-                                                  onClick={() => toggleAlumnoSelection(alumno.id)}
-                                                  className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold border-2 transition-all ${alumnosSeleccionados.includes(alumno.id) ? 'bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]' : 'bg-surface-variant text-on-surface-variant border-surface hover:border-primary/50'}`}
+                                                  onClick={() => toggleAlumnoSelection(alumno.id_matricula_alumno)}
+                                                  className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold border-2 transition-all ${alumnosSeleccionados.includes(alumno.id_matricula_alumno) ? 'bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]' : 'bg-surface-variant text-on-surface-variant border-surface hover:border-primary/50'}`}
                                                 >
-                                                  {alumnosSeleccionados.includes(alumno.id) ? (
+                                                  {alumnosSeleccionados.includes(alumno.id_matricula_alumno) ? (
                                                     <span className="material-symbols-outlined">check</span>
                                                   ) : (
-                                                    alumno.nombre.substring(0, 2).toUpperCase()
+                                                    alumno.alumno_nombre.substring(0, 2).toUpperCase()
                                                   )}
                                                 </button>
                                                 <div>
-                                                  <p className="text-sm font-bold text-on-background">{alumno.nombre}</p>
-                                                  <p className="text-[10px] text-on-surface-variant uppercase font-medium">ID: 100{alumno.id}</p>
+                                                  <p className="text-sm font-bold text-on-background">{alumno.alumno_nombre}</p>
+                                                  <p className="text-[10px] text-on-surface-variant uppercase font-medium">Matrícula: {alumno.id_matricula_alumno}</p>
                                                 </div>
                                               </div>
                                             </td>
@@ -400,7 +471,7 @@ export default function CalificacionesPage() {
                                                     min="1"
                                                     max="7"
                                                     value={val}
-                                                    onChange={(e) => handleGradeChange(curso.id, asignatura, alumno.id, idx, e.target.value)}
+                                                    onChange={(e) => handleGradeChange(asignatura.id_asignatura, alumno.id_matricula_alumno, idx, e.target.value)}
                                                   />
                                                 </td>
                                               )
@@ -463,19 +534,19 @@ export default function CalificacionesPage() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-on-surface-variant">Promedio General</span>
                 <span className="text-sm font-bold text-primary">
-                  {activeAsignatura ? '5.9' : '-'}
+                  {promedioGeneral}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-on-surface-variant">Nota más Alta</span>
                 <span className="text-sm font-bold text-primary">
-                  {activeAsignatura ? '7.0' : '-'}
+                  {notaMasAlta}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-on-surface-variant">Rendimiento &lt; 4.0</span>
                 <span className="text-sm font-bold text-tertiary">
-                  {activeAsignatura ? '1 Est.' : '-'}
+                  {rendimientoBajo}
                 </span>
               </div>
             </div>
