@@ -51,3 +51,12 @@ export async function desasignar(req, res) {
     res.status(500).json({ message: 'Error al desasignar', error: error.message })
   }
 }
+
+export async function getMisCursos(req, res) {
+  try {
+    const asignaciones = await docentesService.getMisCursos(req.params.id_usuario)
+    res.json(asignaciones)
+  } catch (error) {
+    res.status(500).json({ message: 'Error al obtener mis cursos', error: error.message })
+  }
+}

@@ -5,6 +5,7 @@ const router = Router()
 
 router.get('/', docentesController.getAllDocentes)
 router.get('/opciones', docentesController.getOpciones)
+router.get('/mis-cursos/:id_usuario', docentesController.getMisCursos)
 router.get('/:id/asignaciones', docentesController.getAsignaciones)
 router.post('/:id/asignaciones', docentesController.asignar)
 router.delete('/asignaciones/:id_asignacion', docentesController.desasignar)

@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { PDFDocument } from 'pdf-lib'
+import { useAuth } from '../../features/auth/auth-context'
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
 const cursosData = [
   {
@@ -56,11 +59,45 @@ function inicializarCalificaciones(cursos) {
 }
 
 export default function CalificacionesPage() {
+  const { user, isAdmin } = useAuth()
+  const [misAsignaciones, setMisAsignaciones] = useState([])
+  const [loadingCursos, setLoadingCursos] = useState(true)
+
   const [calificaciones, setCalificaciones] = useState(() => inicializarCalificaciones(cursosData))
   const [cursoAbierto, setCursoAbierto] = useState(null)
   const [asignaturasAbiertas, setAsignaturasAbiertas] = useState({})
   const [guardado, setGuardado] = useState(false)
   const [alumnosSeleccionados, setAlumnosSeleccionados] = useState([])
+
+  useEffect(() => {
+    if (isAdmin) {
+      setLoadingCursos(false)
+      return
+    }
+    fetch(`${API_BASE_URL}/api/docentes/mis-cursos/${user.id}`)
+      .then(r => r.json())
+      .then(data => {
+        setMisAsignaciones(data)
+        setLoadingCursos(false)
+      })
+      .catch(e => {
+        console.error(e)
+        setLoadingCursos(false)
+      })
+  }, [user.id, isAdmin])
+
+  const normalize = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  const cursosFiltrados = isAdmin 
+    ? cursosData 
+    : cursosData.filter(curso => misAsignaciones.some(asig => normalize(asig.curso_nombre) === normalize(curso.nombre)))
+
+  const getAsignaturasCurso = (cursoNombre) => {
+    if (isAdmin) return ASIGNATURAS
+    return ASIGNATURAS.filter(asig => 
+      misAsignaciones.some(m => normalize(m.curso_nombre) === normalize(cursoNombre) && normalize(m.asignatura_nombre) === normalize(asig))
+    )
+  }
 
   const toggleAlumnoSelection = (alumnoId) => {
     setAlumnosSeleccionados(prev => 
@@ -103,11 +140,11 @@ export default function CalificacionesPage() {
 
         const mapAsignatura = {
           'Matemáticas': 'matematicas',
-          'Inglés': 'lenguaje',
+          'Inglés': 'lenguaje', // The template uses lenguaje for English for some reason, keeping as is
           'Historia': 'historia'
         }
 
-        ASIGNATURAS.forEach(asignatura => {
+        getAsignaturasCurso(curso.nombre).forEach(asignatura => {
           const key = `${curso.id}-${asignatura}-${alumno.id}`
           const grades = calificaciones[key] || ['', '', '', '', '']
           const prefix = mapAsignatura[asignatura]
@@ -176,7 +213,7 @@ export default function CalificacionesPage() {
   if (activeCourse) {
     let totalNotas = 0
     let notasIngresadas = 0
-    ASIGNATURAS.forEach(asignatura => {
+    getAsignaturasCurso(activeCourse.nombre).forEach(asignatura => {
       activeCourse.alumnos.forEach(alumno => {
         const key = `${activeCourse.id}-${asignatura}-${alumno.id}`
         const grades = calificaciones[key] || ['', '', '', '', '']
@@ -223,7 +260,17 @@ export default function CalificacionesPage() {
             <span className="text-xs font-bold text-primary bg-primary-container/20 px-3 py-1 rounded-full uppercase tracking-tighter">Periodo 2026</span>
           </div>
 
-          {cursosData.map(curso => {
+          {loadingCursos ? (
+            <div className="flex justify-center py-20 bg-surface-container-lowest rounded-2xl border border-outline-variant/25">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+            </div>
+          ) : cursosFiltrados.length === 0 ? (
+            <div className="flex flex-col items-center justify-center p-16 text-center bg-surface-container-lowest rounded-2xl border-2 border-dashed border-outline-variant/30">
+              <span className="material-symbols-outlined text-6xl text-outline-variant/50 mb-4">lock</span>
+              <h3 className="text-xl font-bold text-on-background mb-2">Sin cursos asignados</h3>
+              <p className="text-sm text-on-surface-variant max-w-md">No tienes ningún curso o asignatura asignada en este momento. Por favor, contacta al administrador.</p>
+            </div>
+          ) : cursosFiltrados.map(curso => {
             const estaAbierto = cursoAbierto === curso.id
 
             return (
@@ -254,7 +301,7 @@ export default function CalificacionesPage() {
                 <div className={`grid transition-all duration-300 ease-in-out ${estaAbierto ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                   <div className="overflow-hidden">
                     <div className="border-t border-outline-variant/20 bg-surface/50">
-                      {ASIGNATURAS.map(asignatura => {
+                      {getAsignaturasCurso(curso.nombre).map(asignatura => {
                         const isAsignaturaOpen = asignaturasAbiertas[curso.id] === asignatura
 
                         return (

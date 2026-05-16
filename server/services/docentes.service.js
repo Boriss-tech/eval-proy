@@ -59,3 +59,17 @@ export async function desasignarCursoAsignatura(id_asignacion) {
   `, [id_asignacion])
   return { success: true }
 }
+
+export async function getMisCursos(id_usuario) {
+  const result = await query(`
+    SELECT c.nombre AS curso_nombre, a.nombre AS asignatura_nombre
+    FROM usuarios u
+    JOIN docentes d ON d.id_persona = u.id_persona
+    JOIN docente_curso_asignaturas dca ON dca.id_docente = d.id
+    JOIN curso_asignaturas ca ON ca.id = dca.id_curso_asignatura
+    JOIN cursos c ON c.id = ca.id_curso
+    JOIN asignaturas a ON a.id = ca.id_asignatura
+    WHERE u.id = $1
+  `, [id_usuario])
+  return result.rows
+}
