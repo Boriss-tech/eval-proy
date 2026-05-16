@@ -34,8 +34,9 @@ export default function RegistroDocentePage() {
     }
   }, [page])
 
-  const onDocenteCreated = async () => {
-    setSuccessMessage('Docente registrado correctamente.')
+  const onDocenteCreated = async (response) => {
+    const accountMessage = response?.data?.cuentaMensaje
+    setSuccessMessage(accountMessage || 'Docente registrado correctamente.')
     setIsModalOpen(false)
     try {
       const result = await getDocentes({ page, limit: 10 })

@@ -12,6 +12,7 @@ import AuditoriaPage from '../pages/auditoria/AuditoriaPage'
 import AsistenciaPage from '../pages/asistencia/AsistenciaPage'
 import CalificacionesPage from '../pages/calificaciones/CalificacionesPage'
 import ConfiguracionPage from '../pages/configuracion/ConfiguracionPage'
+import UsuariosAdminPage from '../pages/admin/UsuariosAdminPage'
 import CursosPage from '../pages/academico/CursosPage'
 import AsignaturasPage from '../pages/academico/AsignaturasPage'
 import MallaCursoPage from '../pages/academico/MallaCursoPage'
@@ -47,11 +48,12 @@ export default function AppRouter() {
             <Route path="/registro/gestion-docentes" element={<GestionDocentesPage />} />
             <Route path="/auditoria" element={<AuditoriaPage />} />
             <Route path="/configuracion" element={<ConfiguracionPage />} />
+            <Route path="/admin/usuarios" element={<UsuariosAdminPage />} />
+            <Route path="/academico/cursos" element={<CursosPage />} />
+            <Route path="/academico/asignaturas" element={<AsignaturasPage />} />
+            <Route path="/academico/malla" element={<MallaCursoPage />} />
+            <Route path="/academico/malla/:cursoId" element={<MallaCursoPage />} />
           </Route>
-          <Route path="/academico/cursos" element={<CursosPage />} />
-          <Route path="/academico/asignaturas" element={<AsignaturasPage />} />
-          <Route path="/academico/malla" element={<MallaCursoPage />} />
-          <Route path="/academico/malla/:cursoId" element={<MallaCursoPage />} />
         </Route>
       </Route>
 

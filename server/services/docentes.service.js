@@ -1,4 +1,7 @@
 import { getClient, query } from '../db.js'
+import bcrypt from 'bcryptjs'
+
+const DEFAULT_DOCENTE_PASSWORD = 'Docente1234'
 
 function makeHttpError(status, message) {
   const error = new Error(message)
@@ -112,11 +115,52 @@ export async function createDocente({
       [personaId],
     )
 
+    let usuarioId = null
+    let cuentaCreada = false
+    let cuentaMensaje = 'No se creo cuenta de acceso porque el docente no tiene correo.'
+
+    if (normalized.correo) {
+      const passwordHash = await bcrypt.hash(DEFAULT_DOCENTE_PASSWORD, 10)
+
+      const usuarioResult = await client.query(
+        `
+          INSERT INTO usuarios (id_persona, correo, password_hash, activo)
+          VALUES ($1, $2, $3, TRUE)
+          RETURNING id
+        `,
+        [personaId, normalized.correo, passwordHash],
+      )
+
+      const roleResult = await client.query("SELECT id FROM roles WHERE codigo = 'DOCENTE' LIMIT 1")
+      if (!roleResult.rows[0]) {
+        throw makeHttpError(500, 'No existe el rol DOCENTE en el sistema.')
+      }
+
+      usuarioId = usuarioResult.rows[0].id
+      await client.query('DELETE FROM usuario_roles WHERE id_usuario = $1', [usuarioId])
+      await client.query('INSERT INTO usuario_roles (id_usuario, id_rol) VALUES ($1, $2)', [
+        usuarioId,
+        roleResult.rows[0].id,
+      ])
+
+      cuentaCreada = true
+      cuentaMensaje = `Cuenta de acceso creada para ${normalized.correo} con contrasena temporal ${DEFAULT_DOCENTE_PASSWORD}.`
+    }
+
     await client.query('COMMIT')
-    return { personaId, docenteId: docenteResult.rows[0].id }
+    return {
+      personaId,
+      docenteId: docenteResult.rows[0].id,
+      usuarioId,
+      cuentaCreada,
+      cuentaMensaje,
+    }
   } catch (error) {
     await client.query('ROLLBACK')
     if (error?.code === '23505') {
+      if (String(error?.constraint || '').includes('usuarios_correo')) {
+        throw makeHttpError(409, 'El correo ya existe en usuarios. Use otro correo para crear cuenta de acceso.')
+      }
       throw makeHttpError(409, 'El RUT ya existe en el sistema.')
     }
     throw makeHttpError(error.status || 500, error.message || 'No se pudo crear el docente.')

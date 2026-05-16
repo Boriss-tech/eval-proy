@@ -140,6 +140,7 @@ Privadas:
 - `RegistroAlumnoPage`: muestra listado paginado de estudiantes y abre formulario en modal para crear nuevos registros.
 - `RegistroApoderadoPage`: muestra listado paginado de apoderados y abre formulario en modal para crear nuevos registros.
 - `RegistroMatriculasPage`: muestra listado paginado de matriculas y permite crear/cerrar matriculas.
+- `UsuariosAdminPage`: administra usuarios, rol, estado de acceso y cambio manual de contrasena.
 - `AuditoriaPage`: consulta y muestra eventos desde backend con paginacion.
 - `AsistenciaPage`: toma de asistencia con persistencia real por curso-asignatura-fecha y guardado por asignatura abierta.
 - `CalificacionesPage`: vista avanzada con estado local/mock (persistencia pendiente).
@@ -184,6 +185,12 @@ Privadas:
    - `GET /api/matriculas/alumno/:alumnoId`
    - `POST /api/matriculas`
    - `POST /api/matriculas/:id/cerrar`
+   - `GET /api/admin/usuarios?page=1&limit=10`
+   - `GET /api/admin/roles`
+   - `PUT /api/admin/usuarios/:id/rol`
+   - `PUT /api/admin/usuarios/:id/password`
+   - `PUT /api/admin/usuarios/:id/estado`
+   - `POST /api/admin/usuarios/sync-docentes`
    - `GET /api/asistencia/cursos`
    - `GET /api/asistencia/cursos/:cursoId/asignaturas?fecha=YYYY-MM-DD`
    - `GET /api/asistencia/cursos/:cursoId/asignaturas/:cursoAsignaturaId/alumnos?fecha=YYYY-MM-DD`
@@ -272,6 +279,9 @@ Tablas de dominio funcional:
 - Asistencia: carga de alumnos activos por curso y lectura de estado existente por fecha.
 - Asistencia: guardado por lote con upsert en `asistencias` por `(id_matricula_alumno, id_curso_asignatura, fecha_asistencia)`.
 - Matriculas: gestion de alta y cierre manual con regla de una sola matricula ACTIVA por alumno.
+- Administracion de usuarios: un solo rol por usuario, cambio manual de contrasena y activacion/desactivacion de acceso.
+- Registro docente: al crear docente con correo se crea cuenta de usuario activa con rol `DOCENTE` y contrasena temporal `Docente1234`.
+- Administracion de usuarios: accion de sincronizacion para crear cuentas faltantes de docentes existentes.
 
 ### Funcionalidad parcial (vista avanzada, logica local)
 

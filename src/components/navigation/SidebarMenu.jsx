@@ -20,6 +20,7 @@ const menuItems = [
   {
     label: 'Gestion Academica',
     icon: 'menu_book',
+    roles: ['ADMIN'],
     subItems: [
       { to: '/academico/cursos', label: 'Cursos', icon: 'groups' },
       { to: '/academico/asignaturas', label: 'Asignaturas', icon: 'book_2' },
@@ -29,6 +30,7 @@ const menuItems = [
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/calificaciones', label: 'Libro de Calificaciones', icon: 'menu_book' },
   { to: '/registro/gestion-docentes', label: 'Gestión Docentes', icon: 'manage_accounts', roles: ['ADMIN'] },
+  { to: '/admin/usuarios', label: 'Usuarios', icon: 'supervisor_account', roles: ['ADMIN'] },
   { to: '/auditoria', label: 'Auditoria', icon: 'history', roles: ['ADMIN'] },
   { to: '/configuracion', label: 'Configuracion', icon: 'settings', roles: ['ADMIN'] },
 ]
