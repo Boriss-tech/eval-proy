@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 const menuItems = [
   { to: '/dashboard', label: 'General', icon: 'dashboard' },
@@ -11,6 +11,15 @@ const menuItems = [
       { to: '/registro/apoderado', label: 'Apoderado', icon: 'family_restroom' },
     ]
   },
+  {
+    label: 'Gestion Academica',
+    icon: 'menu_book',
+    subItems: [
+      { to: '/academico/cursos', label: 'Cursos', icon: 'groups' },
+      { to: '/academico/asignaturas', label: 'Asignaturas', icon: 'book_2' },
+      { to: '/academico/malla', label: 'Malla del Curso', icon: 'account_tree' },
+    ]
+  },
   { to: '/asistencia', label: 'Toma de Asistencia', icon: 'fact_check' },
   { to: '/calificaciones', label: 'Libro de Calificaciones', icon: 'menu_book' },
   { to: '/auditoria', label: 'Auditoria', icon: 'history' },
@@ -19,14 +28,12 @@ const menuItems = [
 
 export default function SidebarMenu({ onLogout }) {
   const [registroOpen, setRegistroOpen] = useState(false)
+  const [academicoOpen, setAcademicoOpen] = useState(false)
   const location = useLocation()
-
-  // Mantener el menú abierto si estamos en alguna ruta de registro
-  useEffect(() => {
-    if (location.pathname.startsWith('/registro')) {
-      setRegistroOpen(true)
-    }
-  }, [location.pathname])
+  const isRegistroActive = location.pathname.startsWith('/registro')
+  const isAcademicoActive = location.pathname.startsWith('/academico')
+  const isRegistroOpen = registroOpen || isRegistroActive
+  const isAcademicoOpen = academicoOpen || isAcademicoActive
 
   return (
     <aside className="hidden md:flex h-screen w-72 left-0 sticky bg-[#efefff] dark:bg-slate-900 flex-col py-8 z-50 shrink-0">
@@ -38,13 +45,20 @@ export default function SidebarMenu({ onLogout }) {
       <nav className="flex-1 space-y-2">
         {menuItems.map((item) => {
           if (item.subItems) {
-            const isRegistroActive = location.pathname.startsWith('/registro');
+            const isRegistroMenu = item.label === 'Registro'
+            const isMenuOpen = isRegistroMenu ? isRegistroOpen : isAcademicoOpen
+            const isMenuActive = isRegistroMenu ? isRegistroActive : isAcademicoActive
+
             return (
               <div key={item.label}>
                 <button
-                  onClick={() => setRegistroOpen(!registroOpen)}
+                  onClick={() =>
+                    isRegistroMenu
+                      ? setRegistroOpen((prev) => !prev)
+                      : setAcademicoOpen((prev) => !prev)
+                  }
                   className={`w-full flex items-center justify-between px-6 py-3 transition-all duration-300 ease-in-out ${
-                    isRegistroActive && !registroOpen
+                    isMenuActive && !isMenuOpen
                       ? 'text-[#0058ba] dark:text-blue-400 font-semibold bg-[#ffffff]/60 dark:bg-slate-800/60 rounded-r-full'
                       : 'text-[#505a81] dark:text-slate-400 hover:bg-[#d5dbff]/50 dark:hover:bg-slate-800/50'
                   }`}
@@ -55,14 +69,14 @@ export default function SidebarMenu({ onLogout }) {
                   </div>
                   <span 
                     className="material-symbols-outlined text-sm transition-transform duration-300" 
-                    style={{ transform: registroOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                    style={{ transform: isMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
                   >
                     expand_more
                   </span>
                 </button>
                 <div 
                   className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                    registroOpen ? 'max-h-40 opacity-100 mt-2 mb-2' : 'max-h-0 opacity-0'
+                    isMenuOpen ? 'max-h-52 opacity-100 mt-2 mb-2' : 'max-h-0 opacity-0'
                   }`}
                 >
                   <div className="flex flex-col space-y-1 pl-12 pr-4">

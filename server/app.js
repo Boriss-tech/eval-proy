@@ -4,6 +4,10 @@ import authRouter from './routes/auth.routes.js'
 import healthRouter from './routes/health.routes.js'
 import auditoriaRouter from './routes/auditoria.routes.js'
 import adminRouter from './routes/admin.routes.js'
+import alumnosRouter from './routes/alumnos.routes.js'
+import apoderadosRouter from './routes/apoderados.routes.js'
+import cursosRouter from './routes/cursos.routes.js'
+import asignaturasRouter from './routes/asignaturas.routes.js'
 
 const app = express()
 
@@ -14,5 +18,9 @@ app.use('/api/health', healthRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/auditoria', auditoriaRouter)
 app.use('/api/admin', adminRouter)
+app.use('/api/alumnos', alumnosRouter)
+app.use('/api/apoderados', apoderadosRouter)
+app.use('/api/cursos', cursosRouter)
+app.use('/api/asignaturas', asignaturasRouter)
 
 export default app

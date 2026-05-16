@@ -123,6 +123,9 @@ Privadas:
 - `/auditoria`
 - `/asistencia`
 - `/calificaciones`
+- `/academico/cursos`
+- `/academico/asignaturas`
+- `/academico/malla`
 
 ### Guardas de acceso
 
@@ -134,7 +137,8 @@ Privadas:
 
 - `LoginPage` + `MfaPage`: flujo real de login y validacion MFA.
 - `DashboardPage`: entrada al panel privado.
-- `RegistroAlumnoPage` y `RegistroApoderadoPage`: envuelven formularios de registro.
+- `RegistroAlumnoPage`: muestra listado paginado de estudiantes y abre formulario en modal para crear nuevos registros.
+- `RegistroApoderadoPage`: muestra listado paginado de apoderados y abre formulario en modal para crear nuevos registros.
 - `AuditoriaPage`: consulta y muestra eventos desde backend con paginacion.
 - `AsistenciaPage`: vista avanzada con estado local/mock (persistencia pendiente).
 - `CalificacionesPage`: vista avanzada con estado local/mock (persistencia pendiente).
@@ -156,6 +160,24 @@ Privadas:
   - `PUT /api/admin/config/:key`
   - `GET /api/admin/timezones`
   - `GET /api/admin/system-time`
+  - `POST /api/alumnos`
+  - `GET /api/alumnos?page=1&limit=10`
+  - `POST /api/apoderados`
+  - `GET /api/apoderados?page=1&limit=10`
+- `POST /api/apoderados/:id/vincular-alumno`
+  - `GET /api/apoderados/:id/alumnos`
+  - `GET /api/alumnos/options`
+  - `GET /api/cursos?page=1&limit=10`
+  - `POST /api/cursos`
+  - `PUT /api/cursos/:id`
+  - `GET /api/cursos/niveles`
+  - `GET /api/cursos/:id/asignaturas`
+  - `POST /api/cursos/:id/asignaturas`
+  - `DELETE /api/cursos/:id/asignaturas/:cursoAsignaturaId`
+  - `GET /api/asignaturas?page=1&limit=10`
+  - `GET /api/asignaturas/options`
+  - `POST /api/asignaturas`
+  - `PUT /api/asignaturas/:id`
 
 ### Capas internas
 
@@ -184,6 +206,8 @@ Script principal:
 
 - `db/postgres/init_eval_proy.sql`
 - `db/postgres/migrations/001_configuracion.sql`
+- `db/postgres/migrations/002_apoderados.sql`
+- `db/postgres/migrations/003_horarios_bloques.sql`
 
 Tablas relevantes para acceso y trazabilidad:
 
@@ -195,9 +219,9 @@ Tablas relevantes para acceso y trazabilidad:
 
 Tablas de dominio funcional:
 
-- `personas`, `alumnos`, `docentes`
+- `personas`, `alumnos`, `docentes`, `apoderados`
 - `alumno_contactos`, `ficha_alumno`
-- `cursos`, `asignaturas`, `matriculas_alumno`, `asistencias`
+- `cursos`, `asignaturas`, `curso_asignaturas` (con `dia_semana`, `hora_inicio`, `bloques`), `matriculas_alumno`, `asistencias`
 
 ---
 
@@ -212,11 +236,27 @@ Tablas de dominio funcional:
 - Proteccion de rutas con guards.
 - Auditoria en backend y visualizacion paginada en frontend.
 - Configuracion de zona horaria del sistema en caliente.
+- Registro de alumno persistente en `personas`, `alumnos` y `ficha_alumno`.
+- Registro de alumno con UX de tabla + modal y paginacion desde el inicio.
+- Registro de apoderado persistente en `personas` y `apoderados`.
+- Registro de apoderado con UX de tabla + modal y paginacion desde el inicio.
+- Vinculacion de apoderado con uno o multiples alumnos via `alumno_contactos`.
+- Tabla de apoderados con contador de alumnos vinculados.
+- Tabla de apoderados expandible para visualizar alumnos vinculados por apoderado.
+- Gestion Academica (fase 1): modulo de Cursos con listado paginado y alta de curso.
+- Gestion Academica (fase 1): modulo de Asignaturas con listado paginado y alta de asignatura.
+- Gestion Academica (fase 1): modulo de Malla del Curso con calendario semanal por bloques de 45 min.
+- Gestion Academica: UI de Malla con lista de cursos y badges de estado (verde = configurado, rojo = sin configurar).
+- Gestion Academica: UI de Malla con calendario 5 dias x 11 bloques hora (08:00-15:30), visualizacion y eliminacion de horarios.
+- Gestion Academica: UI de Malla con drag & drop - arrastrar asignaturas desde panel lateral al calendario.
+- Gestion Academica: UI de Malla con popover de seleccion de bloques (1-4) al soltar una asignatura.
+- Gestion Academica: UI de Malla con boton [x] en cada celda ocupada para eliminar el horario.
+- Gestion Academica: Validacion de conflictos de horario en backend (evitar superposicion de bloques).
+- Regla de negocio en cursos: `nivel` solo se permite desde catalogo predefinido backend/frontend.
+- Regla de negocio en malla: cada asignatura puede tener multiples bloques en diferentes dias/horas.
 
 ### Funcionalidad parcial (vista avanzada, logica local)
 
-- Registro de alumno: UI lista, persistencia backend pendiente.
-- Registro de apoderado: UI lista, persistencia backend pendiente.
 - Asistencia: UI y manejo local listos, API de guardado pendiente.
 - Calificaciones: UI y calculo local listos, API de guardado pendiente.
 

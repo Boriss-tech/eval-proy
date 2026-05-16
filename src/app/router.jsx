@@ -9,6 +9,9 @@ import AuditoriaPage from '../pages/auditoria/AuditoriaPage'
 import AsistenciaPage from '../pages/asistencia/AsistenciaPage'
 import CalificacionesPage from '../pages/calificaciones/CalificacionesPage'
 import ConfiguracionPage from '../pages/configuracion/ConfiguracionPage'
+import CursosPage from '../pages/academico/CursosPage'
+import AsignaturasPage from '../pages/academico/AsignaturasPage'
+import MallaCursoPage from '../pages/academico/MallaCursoPage'
 import PrivateLayout from '../components/layout/PrivateLayout'
 import { GuestRoute, MfaRoute, ProtectedRoute } from '../features/auth/guards'
 import { useAuth } from '../features/auth/auth-context'
@@ -36,6 +39,10 @@ export default function AppRouter() {
           <Route path="/asistencia" element={<AsistenciaPage />} />
           <Route path="/calificaciones" element={<CalificacionesPage />} />
           <Route path="/configuracion" element={<ConfiguracionPage />} />
+          <Route path="/academico/cursos" element={<CursosPage />} />
+          <Route path="/academico/asignaturas" element={<AsignaturasPage />} />
+          <Route path="/academico/malla" element={<MallaCursoPage />} />
+          <Route path="/academico/malla/:cursoId" element={<MallaCursoPage />} />
         </Route>
       </Route>
 
